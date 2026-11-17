@@ -4,4 +4,12 @@ SheetMedic is a course project for diagnosing, repairing, and testing spreadshee
 
 Install the Python dependencies with python -m pip install -r requirements.txt. Workbook operations use openpyxl. Formula recalculation uses Microsoft Excel through background COM automation on Windows or a local LibreOffice installation.
 
-The implementation starts with the workbook and recalculation layer, then adds the task set, the two model workflows, and the evaluation harness.
+## Prepare the evaluation tasks
+
+Download [FoRepBenchmarks.json](https://github.com/microsoft/prose-benchmarks/blob/main/FoRepBench/dataset/FoRepBenchmarks.json) from Microsoft PROSE. The preparation script checks the source's Git blob SHA before reading it. Run:
+
+    python prepare_tasks.py --source path/to/FoRepBenchmarks.json
+
+On Windows the default engine is Excel. To use LibreOffice, pass --engine libreoffice and --soffice followed by the path to its executable.
+
+The builder writes tasks.jsonl, dev_tasks.jsonl and their workbook fixtures locally. The 50 evaluation tasks include 45 FoRepBench adaptations, three authored edge cases and two authored unanswerable cases. It also writes six separate development tasks. The dataset records retain source indices and any intent clarifications. Preparation independently recalculates the broken formula, reference formula and changed input cases. The upstream dataset and the generated workbooks are obtained or built locally.
