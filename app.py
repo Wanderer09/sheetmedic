@@ -16,7 +16,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
 from werkzeug.utils import secure_filename
 
-from repair import ChatAPI, ModelError, Request, project_key
+from repair import DEFAULT_MODEL, ChatAPI, ModelError, Request, project_key
 from scoped_repair import ScopedRepairSession
 from uploads import MAX_COLUMNS, MAX_ROWS, MAX_UPLOAD, UploadError, validate_workbook
 from workbooks import PROJECT_ROOT, calculation_engine, temporary_workdir
@@ -38,7 +38,6 @@ DEMOS = {
         "question": "Fix the return rate. Divide returns by units shipped and show 'No units' when the divisor is zero.",
     },
 }
-DEFAULT_MODEL = "gpt-4.1-mini-2025-04-14"
 
 
 def demo_bytes(spec):

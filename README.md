@@ -20,7 +20,7 @@ The builder writes tasks.jsonl, dev_tasks.jsonl and their workbook fixtures loca
 
 ## Run the Week 6 comparison
 
-Set SHEETMEDIC_API_KEY or SHEETMEDIC_API_KEY_FILE to a project credential. The default model is gpt-4.1-mini-2025-04-14. To use another API that supports Chat Completions function calls, set SHEETMEDIC_MODEL and SHEETMEDIC_BASE_URL.
+Set SHEETMEDIC_API_KEY or SHEETMEDIC_API_KEY_FILE to a project credential. The default model for new accuracy experiments, safety evaluations and the local app is gpt-6.1-sol. It uses the Responses API with medium reasoning effort. The API does not support a temperature parameter for this model. Its 600-token per-response limit includes reasoning tokens. Earlier gpt-4.1-mini runs and their results remain as dated comparisons.
 
     python eval.py --tasks dev_tasks.jsonl --phase main --out runs/dev
     python eval.py --tasks tasks.jsonl --out runs/week6 --workers 4
@@ -70,6 +70,11 @@ From the Windows project terminal, use the portable installation's soffice.com e
 The compatibility check preserves task IDs, workbooks and reference answers. It copies the actual engine's initial errors into a separate task file if the reference outputs all match. Portable LibreOffice reuses one headless process with a project-local profile and temporary directory. On an API or engine interruption, rerun with the same configuration to resume from the saved task records.
 
 The [final results](final_results.md) cover 820 completed runs. The [engine audit](evidence/final_reference_check.json) records the 599 checks used to verify the frozen answers and align error hints with LibreOffice.
+
+For the new gpt-6.1-sol comparison, use a separate output directory:
+
+    python eval.py --tasks final_tasks_libreoffice.jsonl --out runs/final-gpt61sol --phase final --workers 6 --engine libreoffice --soffice $lo
+    python compare_report.py runs/final-gpt61sol --out final_results_gpt61sol.md
 
 ## Run the web app locally
 

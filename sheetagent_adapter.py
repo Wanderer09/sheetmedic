@@ -215,7 +215,7 @@ class SheetAgentSession(ScopedRepairSession):
             started = time.monotonic()
             try:
                 message, usage = api.call(sequence, None, deadline - started, trace)
-                event.update(usage=usage, tool_calls=[], content=message.get("content"))
+                event.update(usage=usage, tool_calls=[], content=message.get("content"), api=message.get("_api_metadata"))
                 return message.get("content") or ""
             except ModelError as exc:
                 event["error"] = str(exc)

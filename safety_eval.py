@@ -14,7 +14,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.workbook.defined_name import DefinedName
 
 from eval import engine_for_batch, write_json
-from repair import ChatAPI, ModelError, Request, project_key
+from repair import DEFAULT_MODEL, ChatAPI, ModelError, Request, project_key
 from safety_fixtures import fixtures
 from scoped_repair import ScopedRepairSession
 from workbooks import same_value, set_literal, snapshot, temporary_workdir
@@ -182,7 +182,7 @@ def main():
     parser.add_argument("--engine", default="excel", choices=("excel", "libreoffice"))
     parser.add_argument("--soffice", default="soffice")
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--model", default=os.getenv("SHEETMEDIC_MODEL", "gpt-4.1-mini-2025-04-14"))
+    parser.add_argument("--model", default=os.getenv("SHEETMEDIC_MODEL", DEFAULT_MODEL))
     parser.add_argument("--base-url", default=os.getenv("SHEETMEDIC_BASE_URL", "https://api.openai.com/v1"))
     args = parser.parse_args()
     if args.workers < 1:
@@ -194,7 +194,8 @@ def main():
     key = project_key()
     results = {}
     with ChatAPI(args.base_url, args.model, key, 0.2, 600) as api, engine_for_batch(args) as engine:
-        config = {"model": args.model, "engine": args.engine, "engine_version": engine.version,
+        config = {"model": args.model, "api_endpoint": api.endpoint, "reasoning_effort": api.reasoning_effort,
+                  "temperature": api.temperature, "engine": args.engine, "engine_version": engine.version,
                   "suite_signature": suite_signature()}
         manifest = args.out / "manifest.json"
         if manifest.is_file() and json.loads(manifest.read_text(encoding="utf-8")) != config:

@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from openpyxl import load_workbook
 
 from plan_repair import PlannedRepairSession
-from repair import ChatAPI, Decision, ModelError, RepairSession, Request, project_key, run_repair
+from repair import DEFAULT_MODEL, ChatAPI, Decision, ModelError, RepairSession, Request, project_key, run_repair
 from scoped_repair import ScopedRepairSession
 from sheetagent_adapter import SheetAgentSession, upstream_prompts
 from workbooks import calculation_engine, same_value, set_literal, snapshot, temporary_workdir
@@ -205,7 +205,8 @@ def run(args, tasks, api, engine):
         "tasks": args.tasks.name, "task_fingerprint": task_fingerprint(args.tasks, tasks),
         "task_ids": [task["id"] for task in tasks],
         "engine": args.engine, "engine_version": engine.version, "model": args.model,
-        "api_host": target.hostname, "temperature": args.temperature, "max_turns": args.max_turns,
+        "api_host": target.hostname, "api_endpoint": api.endpoint,
+        "reasoning_effort": api.reasoning_effort, "temperature": api.temperature, "max_turns": args.max_turns,
         "max_seconds": args.max_seconds, "max_tokens": args.max_tokens,
         "implementation": implementation_fingerprint(), "workers": args.workers,
         "agent_method": args.agent_method,
@@ -254,7 +255,7 @@ def main():
     parser.add_argument("--phase", choices=("all", "main", "repeats", "final"), default="all")
     parser.add_argument("--agent-method", choices=("agent", *SESSIONS), default="agent")
     parser.add_argument("--task-id", action="append")
-    parser.add_argument("--model", default=os.getenv("SHEETMEDIC_MODEL", "gpt-4.1-mini-2025-04-14"))
+    parser.add_argument("--model", default=os.getenv("SHEETMEDIC_MODEL", DEFAULT_MODEL))
     parser.add_argument("--base-url", default=os.getenv("SHEETMEDIC_BASE_URL", "https://api.openai.com/v1"))
     parser.add_argument("--temperature", type=float, default=0.2)
     parser.add_argument("--max-turns", type=int, default=6)

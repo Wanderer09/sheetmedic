@@ -13,6 +13,9 @@ from openpyxl import load_workbook
 from workbooks import check_formula, iter_visible_rows, visible_context, xlsx_formula
 
 
+DEFAULT_MODEL = "gpt-6.1-sol"
+
+
 DECISION = """Return one JSON object with keys status, formula, and reason.
 Use status "repair" and one Excel formula starting with "=" when you can solve the task.
 Use status "needs_info", a null formula, and a specific clarification question when a
@@ -105,7 +108,9 @@ def project_key():
 class ChatAPI:
     def __init__(self, base_url, model, key, temperature, max_tokens):
         self.model = model
-        self.temperature = temperature
+        self.endpoint = "responses" if model == "gpt-6.1-sol" else "chat/completions"
+        self.reasoning_effort = "medium" if self.endpoint == "responses" else None
+        self.temperature = None if self.endpoint == "responses" else temperature
         self.max_tokens = max_tokens
         self.http = httpx.Client(
             base_url=base_url.rstrip("/") + "/",
@@ -118,12 +123,66 @@ class ChatAPI:
     def __exit__(self, *_):
         self.http.close()
 
-    def call(self, messages, tools, remaining, trace):
+    def request_body(self, messages, tools):
+        if self.endpoint == "responses":
+            items = []
+            for message in messages:
+                if "_response_output" in message:
+                    items.extend(message["_response_output"])
+                elif message["role"] == "tool":
+                    items.append({"type": "function_call_output", "call_id": message["tool_call_id"],
+                                  "output": message["content"]})
+                else:
+                    if message.get("content"):
+                        items.append({"role": message["role"], "content": message["content"]})
+                    for call in message.get("tool_calls") or ():
+                        items.append({"type": "function_call", "call_id": call["id"],
+                                      **call["function"]})
+            body = {
+                "model": self.model, "input": items, "max_output_tokens": self.max_tokens,
+                "store": False, "include": ["reasoning.encrypted_content"],
+                "reasoning": {"effort": self.reasoning_effort},
+            }
+            if tools:
+                body["tools"] = [{"type": "function", **tool["function"]} for tool in tools]
+                body["tool_choice"] = "auto"
+            return body
         body = {"model": self.model, "messages": messages, "temperature": self.temperature,
                 "max_tokens": self.max_tokens}
         if tools:
-            body["tools"] = tools
-            body["tool_choice"] = "auto"
+            body.update(tools=tools, tool_choice="auto")
+        return body
+
+    def parse_response(self, payload):
+        if self.endpoint == "responses":
+            output = payload["output"]
+            calls = [{"id": item["call_id"], "type": "function",
+                      "function": {"name": item["name"], "arguments": item["arguments"]}}
+                     for item in output if item["type"] == "function_call"]
+            text = "".join(part["text"] for item in output if item["type"] == "message"
+                           for part in item["content"] if part["type"] == "output_text")
+            usage = payload.get("usage") or {}
+            message = {"role": "assistant", "content": text or None, "tool_calls": calls,
+                       "_response_output": output}
+            if "input_tokens" in usage and "output_tokens" in usage:
+                usage = {
+                    "prompt_tokens": usage["input_tokens"], "completion_tokens": usage["output_tokens"],
+                    "total_tokens": usage["total_tokens"],
+                    "prompt_tokens_details": usage.get("input_tokens_details"),
+                    "completion_tokens_details": usage.get("output_tokens_details"),
+                }
+        else:
+            message = payload["choices"][0]["message"]
+            usage = payload.get("usage") or {}
+        message["_api_metadata"] = {
+            "endpoint": self.endpoint, "model": payload.get("model"), "response_id": payload.get("id"),
+            "status": payload.get("status"), "reasoning": payload.get("reasoning"),
+            "temperature": payload.get("temperature"), "incomplete_details": payload.get("incomplete_details"),
+        }
+        return message, usage
+
+    def call(self, messages, tools, remaining, trace):
+        body = self.request_body(messages, tools)
         deadline = time.monotonic() + remaining
         for attempt in range(3):
             seconds = deadline - time.monotonic()
@@ -131,7 +190,7 @@ class ChatAPI:
                 raise ModelError("Task time limit reached before the model returned.")
             started = time.monotonic()
             try:
-                response = self.http.post("chat/completions", json=body, timeout=min(30, seconds))
+                response = self.http.post(self.endpoint, json=body, timeout=min(30, seconds))
             except httpx.TransportError as exc:
                 failure = type(exc).__name__
             else:
@@ -139,7 +198,7 @@ class ChatAPI:
                 if response.is_success:
                     try:
                         payload = response.json()
-                        return payload["choices"][0]["message"], payload.get("usage") or {}
+                        return self.parse_response(payload)
                     except (ValueError, IndexError, KeyError, TypeError):
                         raise ModelError("The model service returned an invalid response.") from None
                 if status not in (408, 429, 500, 502, 503, 504):
@@ -233,7 +292,7 @@ def run_repair(session, method, api, max_turns, max_seconds, trace, *, system_pr
             event["latency_s"] = round(time.monotonic() - clock, 4)
         content = message.get("content")
         calls = message.get("tool_calls") or []
-        event.update(usage=usage, content=content, tool_calls=calls)
+        event.update(usage=usage, content=content, tool_calls=calls, api=message.get("_api_metadata"))
         if not calls:
             try:
                 return parse_decision(content)
@@ -241,7 +300,10 @@ def run_repair(session, method, api, max_turns, max_seconds, trace, *, system_pr
                 return Decision("invalid", reason=str(exc))
         if baseline or turn == limit:
             return Decision("invalid", reason="Tool calls unavailable on this turn.")
-        messages.append({"role": "assistant", "content": content, "tool_calls": calls})
+        assistant = {"role": "assistant", "content": content, "tool_calls": calls}
+        if "_response_output" in message:
+            assistant["_response_output"] = message["_response_output"]
+        messages.append(assistant)
         for call in calls:
             name = call["function"]["name"]
             tool_event = {"kind": "tool", "turn": turn, "name": name}

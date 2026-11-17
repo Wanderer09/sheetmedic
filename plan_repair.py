@@ -85,7 +85,7 @@ class PlannedRepairSession(ScopedRepairSession):
                  {"role": "user", "content": self.prompt(False)}],
                 None, max_seconds, trace,
             )
-            first.update(usage=usage, content=result.get("content"), tool_calls=[])
+            first.update(usage=usage, content=result.get("content"), tool_calls=[], api=result.get("_api_metadata"))
             self.plan = parse_plan(result.get("content"))
         except ModelError as exc:
             first["error"] = str(exc)

@@ -73,6 +73,13 @@ def final_comparison(run_dir, config, ids):
         "the shared execution checks or missing-information rubric.", "",
         f"| Metric | {columns} |", f"| --- | {numbers} |",
     ]
+    if config.get("api_endpoint") == "responses":
+        lines[3:3] = [
+            f"API: Responses. Reasoning effort: {config['reasoning_effort']}. "
+            f"Per-response output limit: {config['max_tokens']} tokens, including reasoning tokens. "
+            "The model does not support temperature. This run uses the same task set and grader as the earlier model.",
+            "",
+        ]
     for metric, *values in zip(METRICS, *summaries, strict=True):
         lines.append(f"| {metric} | {' | '.join(values)} |")
     lines += ["", f"| Task group | {columns} | Number of tasks |", f"| --- | {numbers} | ---: |"]
