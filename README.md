@@ -6,6 +6,8 @@ The [Chinese implementation and experiment report](PROJECT_REPORT_zh.md) describ
 
 The latest 205-task comparison uses **gpt-6.1-sol**. See [its results](final_results_gpt61sol.md) and the [verified run metadata](evidence/gpt61sol_run_audit.json). The earlier model results remain available below.
 
+A [paired failure analysis](case_analysis_gpt61sol.md) found clarification-grading false negatives and a floating-point serialization false alarm. The original three-task margin does not establish an agent accuracy advantage. The raw results are retained alongside the audit.
+
 Install the Python dependencies with python -m pip install -r requirements.txt. Workbook operations use openpyxl. Formula recalculation uses Microsoft Excel through background COM automation on Windows or a local LibreOffice installation.
 
 On Windows, run . .\Use-ProjectStorage.ps1 from the repository folder before installing dependencies or launching browser tools. This sets their cache paths for the current terminal to the repository's ignored .scratch directory. Workbook fixtures, intermediate recalculations and app state also default to project-local paths. The script does not change system-wide settings.

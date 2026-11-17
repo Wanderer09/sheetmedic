@@ -1,5 +1,7 @@
 # SheetMedic final evaluation
 
+Post-run review found scoring artifacts in the results below. The seven apparent agent-only successes consist of six clarification wording differences and one workbook floating-point serialization false alarm. Interpret this table as the original automatic score. See the [paired case audit](case_analysis_gpt61sol.md) before drawing accuracy conclusions.
+
 Model: gpt-6.1-sol. Recalculation: libreoffice LibreOffice 26.2.4.2 0229ac93fcf0d7cbc6376066c6f35021cef002dc (persistent UNO).
 API: Responses. Reasoning effort: medium. Per-response output limit: 600 tokens, including reasoning tokens. The model does not support temperature. This run uses the same task set and grader as the earlier model.
 
