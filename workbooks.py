@@ -1,0 +1,177 @@
+"""Workbook operations shared by task preparation, model tools and grading."""
+
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+import math
+import shutil
+import subprocess
+import tempfile
+
+from openpyxl import load_workbook
+from openpyxl.formula import Tokenizer
+from openpyxl.utils.cell import range_boundaries
+
+
+FUNCTIONS = set("""
+    ABS AND AVERAGE AVERAGEIF AVERAGEIFS COLUMN COLUMNS CONCAT CONCATENATE
+    COUNT COUNTA COUNTBLANK COUNTIF COUNTIFS EXACT FACT FALSE FILTER
+    HLOOKUP IF IFERROR IFNA IFS INDEX INT ISBLANK ISERROR ISNA ISNUMBER
+    ISTEXT LEFT LEN LOOKUP LOWER MATCH MAX MEDIAN MID MIN MOD NA NOT
+    OR PI POWER PRODUCT RIGHT ROUND ROUNDDOWN ROUNDUP ROW ROWS SQRT
+    SUBSTITUTE SUM SUMIF SUMIFS SUMPRODUCT TEXT TRIM TRUE UPPER VALUE
+    VLOOKUP XLOOKUP XMATCH
+""".split())
+
+
+@dataclass(frozen=True)
+class CellResult:
+    value: object
+    error: str | None = None
+
+    def as_dict(self):
+        return {"value": self.value, "error": self.error}
+
+
+def check_formula(formula):
+    if not isinstance(formula, str) or not formula.startswith("=") or not 2 <= len(formula) <= 2048:
+        raise ValueError("Expected an Excel formula starting with '=' (max 2048 characters).")
+    for token in Tokenizer(formula).items:
+        if token.type == "FUNC" and token.subtype == "OPEN":
+            name = token.value[:-1].upper().removeprefix("_XLFN.")
+            if name not in FUNCTIONS:
+                raise ValueError(f"Unsupported function: {name}")
+        if token.subtype == "RANGE" and any(char in token.value for char in "[]|\\"):
+            raise ValueError("Only references inside this workbook are supported.")
+
+
+def set_literal(sheet, address, value):
+    cell = sheet[address]
+    cell.value = value
+    if isinstance(value, str):
+        cell.data_type = "s"
+
+
+def iter_visible_rows(sheet, selection):
+    left, top, right, bottom = range_boundaries(selection)
+    if None in (left, top, right, bottom) or left > right or top > bottom:
+        raise ValueError("Use a bounded range like A1:D10.")
+    if (right - left + 1) * (bottom - top + 1) > 120:
+        raise ValueError("Read at most 120 cells at a time.")
+    if right > 16384 or bottom > 1048576:
+        raise ValueError("Range falls outside the Excel grid.")
+    for row in sheet.iter_rows(min_row=top, max_row=bottom, min_col=left, max_col=right):
+        yield {cell.coordinate: cell.value for cell in row if cell.value is not None}
+
+
+def visible_context(book):
+    return {
+        sheet.title: [
+            {cell.coordinate: cell.value for cell in row if cell.value is not None}
+            for row in sheet.iter_rows()
+        ]
+        for sheet in book.worksheets
+    }
+
+
+def snapshot(book):
+    return {
+        (sheet.title, cell.coordinate): (cell.data_type, cell.value)
+        for sheet in book.worksheets
+        for row in sheet.iter_rows()
+        for cell in row
+        if cell.value is not None
+    }
+
+
+def same_value(actual, expected):
+    if expected is None or expected == "":
+        return actual is None or actual == ""
+    if isinstance(actual, bool) or isinstance(expected, bool):
+        return type(actual) is type(expected) and actual == expected
+    if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
+        return math.isclose(actual, expected, rel_tol=1e-9, abs_tol=1e-10)
+    return actual == expected
+
+
+class Excel:
+    def __enter__(self):
+        import win32com.client
+
+        self.app = win32com.client.DispatchEx("Excel.Application")
+        try:
+            self.app.Visible = False
+            self.app.DisplayAlerts = False
+            self.app.EnableEvents = False
+            self.app.AutomationSecurity = 3
+            self.version = f"{self.app.Version}.{int(self.app.Build)}"
+        except Exception:
+            self.app.Quit()
+            raise
+        return self
+
+    def __exit__(self, *_):
+        self.app.Quit()
+
+    def calculate(self, path, locations, *, save=False):
+        book = self.app.Workbooks.Open(str(path.resolve()), UpdateLinks=0, ReadOnly=not save)
+        try:
+            self.app.CalculateFull()
+            results = []
+            for sheet_name, address in locations:
+                worksheet = book.Worksheets(sheet_name)
+                cell = worksheet.Range(address)
+                if worksheet.Evaluate(f"ISERROR({cell.Address})"):
+                    results.append(CellResult(None, str(cell.Text)))
+                else:
+                    results.append(CellResult(cell.Value2))
+            if save:
+                book.Save()
+            return results
+        finally:
+            book.Close(False)
+
+
+class LibreOffice:
+    def __init__(self, executable):
+        self.executable = executable
+
+    def __enter__(self):
+        self.version = subprocess.check_output(
+            [self.executable, "--version"], text=True, timeout=20
+        ).strip()
+        return self
+
+    def __exit__(self, *_):
+        pass
+
+    def calculate(self, path, locations, *, save=False):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "out"
+            output.mkdir()
+            process = subprocess.run(
+                [self.executable, f"-env:UserInstallation={(root / 'profile').as_uri()}",
+                 "--headless", "--convert-to", "xlsx", "--outdir", str(output), str(path.resolve())],
+                capture_output=True, text=True, timeout=45, check=False,
+            )
+            converted = output / path.name
+            if process.returncode or not converted.is_file():
+                raise RuntimeError(f"LibreOffice recalculation failed: {process.stderr.strip()}")
+            book = load_workbook(converted, data_only=True)
+            results = []
+            for sheet, address in locations:
+                cell = book[sheet][address]
+                results.append(CellResult(None, str(cell.value)) if cell.data_type == "e"
+                               else CellResult(cell.value))
+            book.close()
+            if save:
+                shutil.copyfile(converted, path)
+            return results
+
+
+@contextmanager
+def calculation_engine(name, soffice):
+    engine = Excel() if name == "excel" else LibreOffice(soffice)
+    with engine:
+        yield engine

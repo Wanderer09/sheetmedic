@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.env*
+*.key
+*api_key*
+runs/
+.scratch/
+upstream/
+~$*
