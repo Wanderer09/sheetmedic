@@ -10,6 +10,7 @@ import tempfile
 
 from openpyxl import load_workbook
 from openpyxl.formula import Tokenizer
+from openpyxl.formula.tokenizer import TokenizerError
 from openpyxl.utils.cell import range_boundaries
 
 
@@ -22,6 +23,11 @@ FUNCTIONS = set("""
     SUBSTITUTE SUM SUMIF SUMIFS SUMPRODUCT TEXT TRIM TRUE UPPER VALUE
     VLOOKUP XLOOKUP XMATCH
 """.split())
+
+MODERN_FUNCTIONS = {
+    name: "_xlfn." + name for name in ("CONCAT", "IFNA", "IFS", "XLOOKUP", "XMATCH")
+}
+MODERN_FUNCTIONS["FILTER"] = "_xlfn._xlws.FILTER"
 
 
 @dataclass(frozen=True)
@@ -36,13 +42,29 @@ class CellResult:
 def check_formula(formula):
     if not isinstance(formula, str) or not formula.startswith("=") or not 2 <= len(formula) <= 2048:
         raise ValueError("Expected an Excel formula starting with '=' (max 2048 characters).")
-    for token in Tokenizer(formula).items:
+    try:
+        tokens = Tokenizer(formula).items
+    except TokenizerError as exc:
+        raise ValueError(f"Invalid Excel formula: {exc}") from exc
+    for token in tokens:
         if token.type == "FUNC" and token.subtype == "OPEN":
-            name = token.value[:-1].upper().removeprefix("_XLFN.")
+            name = token.value[:-1].upper().removeprefix("_XLFN.").removeprefix("_XLWS.")
             if name not in FUNCTIONS:
                 raise ValueError(f"Unsupported function: {name}")
         if token.subtype == "RANGE" and any(char in token.value for char in "[]|\\"):
             raise ValueError("Only references inside this workbook are supported.")
+    return tokens
+
+
+def xlsx_formula(formula):
+    parts = []
+    for token in check_formula(formula):
+        if token.type == "FUNC" and token.subtype == "OPEN":
+            name = token.value[:-1].upper().removeprefix("_XLFN.").removeprefix("_XLWS.")
+            parts.append(MODERN_FUNCTIONS.get(name, token.value[:-1]) + "(")
+        else:
+            parts.append(token.value)
+    return "=" + "".join(parts)
 
 
 def set_literal(sheet, address, value):
@@ -96,22 +118,31 @@ def same_value(actual, expected):
 
 class Excel:
     def __enter__(self):
+        import pythoncom
         import win32com.client
 
-        self.app = win32com.client.DispatchEx("Excel.Application")
+        pythoncom.CoInitialize()
+        self.pythoncom = pythoncom
+        self.app = None
         try:
+            self.app = win32com.client.DispatchEx("Excel.Application")
             self.app.Visible = False
             self.app.DisplayAlerts = False
             self.app.EnableEvents = False
             self.app.AutomationSecurity = 3
             self.version = f"{self.app.Version}.{int(self.app.Build)}"
         except Exception:
-            self.app.Quit()
+            self.__exit__()
             raise
         return self
 
     def __exit__(self, *_):
-        self.app.Quit()
+        try:
+            if self.app is not None:
+                self.app.Quit()
+        finally:
+            self.app = None
+            self.pythoncom.CoUninitialize()
 
     def calculate(self, path, locations, *, save=False):
         book = self.app.Workbooks.Open(str(path.resolve()), UpdateLinks=0, ReadOnly=not save)

@@ -13,3 +13,15 @@ Download [FoRepBenchmarks.json](https://github.com/microsoft/prose-benchmarks/bl
 On Windows the default engine is Excel. To use LibreOffice, pass --engine libreoffice and --soffice followed by the path to its executable.
 
 The builder writes tasks.jsonl, dev_tasks.jsonl and their workbook fixtures locally. The 50 evaluation tasks include 45 FoRepBench adaptations, three authored edge cases and two authored unanswerable cases. It also writes six separate development tasks. The dataset records retain source indices and any intent clarifications. Preparation independently recalculates the broken formula, reference formula and changed input cases. The upstream dataset and the generated workbooks are obtained or built locally.
+
+## Run the Week 6 comparison
+
+Set SHEETMEDIC_API_KEY or SHEETMEDIC_API_KEY_FILE to a project credential. The default model is gpt-4.1-mini-2025-04-14. To use another API that supports Chat Completions function calls, set SHEETMEDIC_MODEL and SHEETMEDIC_BASE_URL.
+
+    python eval.py --tasks dev_tasks.jsonl --phase main --out runs/dev
+    python eval.py --tasks tasks.jsonl --out runs/week6 --workers 4
+    python report.py runs/week6 --failure failure.md --out results.md
+
+The full batch writes one baseline run and one primary agent run for every task, followed by three independent agent repeats. The output folder records model, engine, dataset and code fingerprints. The script resumes from saved records when run with the same configuration. With several task workers, model requests may overlap while formula recalculation is serialized through a private engine instance. The grader receives the reference answers and changed-input checks separately from both models.
+
+The report requires all 250 records and a paragraph that analyzes one actual failure. Read the per-task JSON traces under runs/week6/records to find the failing step, then save the paragraph as failure.md. The report calculates pass@3 and pass^3 from the three additional agent runs and lists the tasks whose outcomes changed.

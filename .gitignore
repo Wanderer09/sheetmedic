@@ -4,6 +4,7 @@ __pycache__/
 .env*
 *.key
 *api_key*
+*APIKey*.txt
 runs/
 .scratch/
 upstream/
