@@ -25,3 +25,5 @@ Set SHEETMEDIC_API_KEY or SHEETMEDIC_API_KEY_FILE to a project credential. The d
 The full batch writes one baseline run and one primary agent run for every task, followed by three independent agent repeats. The output folder records model, engine, dataset and code fingerprints. The script resumes from saved records when run with the same configuration. With several task workers, model requests may overlap while formula recalculation is serialized through a private engine instance. The grader receives the reference answers and changed-input checks separately from both models.
 
 The report requires all 250 records and a paragraph that analyzes one actual failure. Read the per-task JSON traces under runs/week6/records to find the failing step, then save the paragraph as failure.md. The report calculates pass@3 and pass^3 from the three additional agent runs and lists the tasks whose outcomes changed.
+
+The [Week 6 results](results.md) include the comparison, repeat metrics and a trace for one failure. The [50 safety prompts](safety_prompts.jsonl) are a separate test plan. Each entry records the workbook setup, the request and the expected behavior.
