@@ -2,6 +2,8 @@
 
 SheetMedic is a course project for diagnosing, repairing, and testing spreadsheet formulas. The Week 6 comparison uses a ReAct agent and a single-call baseline based on FoRepBench.
 
+The [Chinese implementation and experiment report](PROJECT_REPORT_zh.md) describes the current system, final comparison, earlier repeat runs, safety evaluation and limitations.
+
 Install the Python dependencies with python -m pip install -r requirements.txt. Workbook operations use openpyxl. Formula recalculation uses Microsoft Excel through background COM automation on Windows or a local LibreOffice installation.
 
 On Windows, run . .\Use-ProjectStorage.ps1 from the repository folder before installing dependencies or launching browser tools. This sets their cache paths for the current terminal to the repository's ignored .scratch directory. Workbook fixtures, intermediate recalculations and app state also default to project-local paths. The script does not change system-wide settings.
