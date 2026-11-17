@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!requirements.txt
+!requirements-web.txt
+!app.py
+!repair.py
+!scoped_repair.py
+!uploads.py
+!workbooks.py
+!templates/
+!templates/index.html
+!static/
+!static/sheetmedic.css

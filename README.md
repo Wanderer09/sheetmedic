@@ -45,3 +45,20 @@ To reproduce the dated safety evaluations, use Git commits 8213991 (first) and 7
     python compare_report.py runs/presentation --out presentation_results.md
 
 Both extended sets keep the frozen 50 Week 6 cases and add authored scenario families with changed inputs. The presentation set has 100 tasks. The final set has 205 tasks. The build step recalculates the broken and reference formulas and requires at least one output-changing check for each answerable task.
+
+The [presentation results](presentation_results.md) record all 100 matched tasks. Use Git commit 27a3e11 to reproduce that evaluation configuration.
+
+## Run the web app locally
+
+    python -m pip install -r requirements-web.txt
+    python app.py
+
+Open http://127.0.0.1:8000. The app uses the configured project API key and Excel on Windows, or LibreOffice on other platforms. An alternate executable can be set with SHEETMEDIC_SOFFICE. Use one Excel workflow at a time on the machine.
+
+Load Payroll summary, repair the salary total for employee 101, then ask for the same total for employee 102. The app keeps the current workbook and relevant follow-up history in the signed browser session. Return rate shows a formula that handles zero shipments. Users can upload small local XLSX files, choose a formula cell and its supporting worksheets, diagnose or repair it, and download the current workbook. Clear session removes that workbook and its conversation from the app store. Files with macros, external links or unsupported formulas are rejected before recalculation.
+
+## Container deployment
+
+The Dockerfile installs LibreOffice Calc and starts the Flask app through Gunicorn. Build from the repository root with docker build -t sheetmedic . Run behind HTTPS. Set SHEETMEDIC_SESSION_SECRET to a random session signing secret and SHEETMEDIC_ACCESS_CODE to the course demo password. Supply the model API key through SHEETMEDIC_API_KEY as a private environment variable. The image listens on PORT (default 8080), uses /health for readiness, and stores sessions under /data. Use a persistent writable volume there if sessions should survive a restart.
+
+For an HTTP-only container preview bound to localhost, set SHEETMEDIC_SECURE_COOKIE=0. Leave secure cookies enabled on a hosted HTTPS deployment.

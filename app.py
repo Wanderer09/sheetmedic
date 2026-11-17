@@ -1,0 +1,295 @@
+"""SheetMedic's session-based workbook repair interface."""
+
+import argparse
+from contextlib import contextmanager
+import hmac
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import sqlite3
+import tempfile
+
+from flask import Flask, Response, flash, redirect, render_template, request, send_file, session, url_for
+from openpyxl import Workbook, load_workbook
+from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
+from werkzeug.utils import secure_filename
+
+from repair import ChatAPI, ModelError, Request, project_key
+from scoped_repair import ScopedRepairSession
+from uploads import MAX_COLUMNS, MAX_ROWS, MAX_UPLOAD, UploadError, validate_workbook
+from workbooks import calculation_engine
+
+
+DEMOS = {
+    "salary": {
+        "label": "Payroll summary", "sheet": "Payroll", "cell": "E2",
+        "rows": [
+            ["Employee ID", "Name", "Salary", None, "Employee 101 total"],
+            [101, "John", 50000, None, "=SUMIF(A2:A3,101,Salary)"],
+            [102, "Jane", 60000],
+        ],
+        "question": "Fix the salary total in E2 for employee 101.",
+    },
+    "returns": {
+        "label": "Return rate", "sheet": "Operations", "cell": "D2",
+        "rows": [["Project", "Returns", "Units shipped", "Return rate"], ["North", 3, 0, "=B2/C2"]],
+        "question": "Fix the return rate. Divide returns by units shipped and show 'No units' when the divisor is zero.",
+    },
+}
+DEFAULT_MODEL = "gpt-4.1-mini-2025-04-14"
+
+
+def demo_bytes(spec):
+    book = Workbook()
+    sheet = book.active
+    sheet.title = spec["sheet"]
+    for row in spec["rows"]:
+        sheet.append(row)
+    data = BytesIO()
+    book.save(data)
+    book.close()
+    return data.getvalue()
+
+
+class WorkspaceStore:
+    def __init__(self, path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.path = path
+        with self.connection() as db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("""CREATE TABLE IF NOT EXISTS workspace (
+                sid TEXT PRIMARY KEY, filename TEXT NOT NULL, workbook BLOB NOT NULL,
+                details TEXT NOT NULL, turns TEXT NOT NULL, revision INTEGER NOT NULL
+            )""")
+
+    @contextmanager
+    def connection(self):
+        conn = sqlite3.connect(self.path)
+        conn.row_factory = sqlite3.Row
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
+
+    def read(self, sid):
+        with self.connection() as db:
+            row = db.execute("SELECT * FROM workspace WHERE sid=?", (sid,)).fetchone()
+        if row is None:
+            return None
+        return dict(row) | {"details": json.loads(row["details"]), "turns": json.loads(row["turns"])}
+
+    def replace(self, sid, name, workbook, details):
+        with self.connection() as db:
+            db.execute("""INSERT INTO workspace VALUES (?, ?, ?, ?, '[]', 1)
+                ON CONFLICT(sid) DO UPDATE SET filename=excluded.filename, workbook=excluded.workbook,
+                details=excluded.details, turns='[]', revision=workspace.revision+1""",
+                (sid, name, workbook, json.dumps(details)))
+
+    def advance(self, entry, workbook, details, turns):
+        with self.connection() as db:
+            cursor = db.execute("""UPDATE workspace SET workbook=?, details=?, turns=?, revision=revision+1
+                WHERE sid=? AND revision=?""",
+                (workbook, json.dumps(details), json.dumps(turns, default=str), entry["sid"], entry["revision"]))
+            return cursor.rowcount == 1
+
+    def clear(self, sid):
+        with self.connection() as db:
+            db.execute("DELETE FROM workspace WHERE sid=?", (sid,))
+
+
+def safe_error(error):
+    if isinstance(error, (UploadError, ModelError, ValueError)):
+        return str(error)
+    return "This workbook could not be recalculated. Check that the formula engine is available."
+
+
+def repair_workbook(data, sheet, cell, question, related, history, allow_write, *, engine_name, soffice, make_api):
+    validate_workbook(data, read_sheets=[sheet, *related])
+    col, row = coordinate_from_string(cell)
+    if column_index_from_string(col) > MAX_COLUMNS or row > MAX_ROWS:
+        raise UploadError("Choose a formula cell within the uploaded sheet.")
+    temp_root = Path(os.getenv("SHEETMEDIC_SCRATCH_PATH", ".scratch/calculation"))
+    temp_root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=temp_root) as folder:
+        scratch = Path(folder)
+        source, result_file = scratch / "input.xlsx", scratch / "output.xlsx"
+        source.write_bytes(data)
+        book = load_workbook(source)
+        try:
+            if book[sheet][cell].data_type != "f":
+                raise UploadError("The target cell must contain an existing formula.")
+        finally:
+            book.close()
+        with calculation_engine(engine_name, soffice) as engine:
+            before, = engine.calculate(source, [(sheet, cell)])
+            repair = ScopedRepairSession(
+                Request(question, source, sheet, cell, before.error or "No formula error in the current sheet."),
+                engine, scratch, read_sheets=related, follow_ups=history, allow_write=allow_write,
+            )
+            try:
+                with make_api() as api:
+                    decision, result, trace = repair.resolve(api, result_file)
+            finally:
+                repair.book.close()
+        if decision.status == "error":
+            raise ModelError(decision.reason)
+        if decision.status == "invalid":
+            raise UploadError("The model returned an unsupported repair. Rephrase the request or try diagnosis.")
+        steps = [
+            {"name": item["name"], "turn": item["turn"], "result": item.get("result")}
+            for item in trace if item["kind"] == "tool"
+        ]
+        return result_file.read_bytes(), {
+            "question": question, "sheet": sheet, "cell": cell, "status": decision.status,
+            "formula": decision.formula, "reason": decision.reason, "value": result["value"] if result else None,
+            "verified": decision.status == "repair" and result is not None and not result["error"],
+            "steps": steps, "related": list(related),
+        }
+
+
+def create_app(settings=None):
+    app = Flask(__name__)
+    app.config.update(
+        SECRET_KEY=os.getenv("SHEETMEDIC_SESSION_SECRET") or secrets.token_hex(32),
+        MAX_CONTENT_LENGTH=MAX_UPLOAD + 64 * 1024,
+        SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.getenv("SHEETMEDIC_SECURE_COOKIE") == "1",
+        STATE_PATH=os.getenv("SHEETMEDIC_STATE_PATH", ".scratch/app/state.sqlite3"),
+        ACCESS_CODE=os.getenv("SHEETMEDIC_ACCESS_CODE"),
+        ENGINE=os.getenv("SHEETMEDIC_ENGINE", "excel" if os.name == "nt" else "libreoffice"),
+        SOFFICE=os.getenv("SHEETMEDIC_SOFFICE", "soffice"),
+        MODEL=os.getenv("SHEETMEDIC_MODEL", DEFAULT_MODEL),
+        MODEL_BASE=os.getenv("SHEETMEDIC_BASE_URL", "https://api.openai.com/v1"),
+    )
+    app.config.update(settings or {})
+    store = WorkspaceStore(Path(app.config["STATE_PATH"]))
+
+    @app.before_request
+    def require_access():
+        code = app.config["ACCESS_CODE"]
+        auth = request.authorization
+        if code and request.endpoint != "health" and (auth is None or not hmac.compare_digest(
+            code.encode("utf-8"), (auth.password or "").encode("utf-8")
+        )):
+            return Response("Enter the course demo access code.", 401,
+                            {"WWW-Authenticate": 'Basic realm="SheetMedic"'})
+        if request.method == "POST":
+            token = session.get("csrf")
+            if not token or not hmac.compare_digest(token, request.form.get("csrf", "")):
+                return ("This form expired. Reload the page and try again.", 400)
+
+    def state():
+        if "sid" not in session:
+            session["sid"] = secrets.token_hex(24)
+        if "csrf" not in session:
+            session["csrf"] = secrets.token_hex(24)
+        return store.read(session["sid"])
+
+    @app.get("/")
+    def index():
+        return render_template("index.html", demos=DEMOS, entry=state())
+
+    @app.post("/demo/<demo>")
+    def select_demo(demo):
+        spec = DEMOS.get(demo)
+        if spec is None:
+            return ("Unknown demo", 404)
+        state()
+        data = demo_bytes(spec)
+        details = {"sheets": validate_workbook(data), "sheet": spec["sheet"],
+                   "cell": spec["cell"], "question": spec["question"], "related": []}
+        store.replace(session["sid"], f"{spec['label']}.xlsx", data, details)
+        return redirect(url_for("index"))
+
+    @app.post("/upload")
+    def upload():
+        state()
+        item = request.files.get("workbook")
+        if item is None or not item.filename or not item.filename.lower().endswith(".xlsx"):
+            flash("Choose a small .xlsx workbook.")
+            return redirect(url_for("index"))
+        data = item.read(MAX_UPLOAD + 1)
+        try:
+            sheets = validate_workbook(data)
+        except UploadError as exc:
+            flash(str(exc))
+        else:
+            details = {"sheets": sheets, "sheet": sheets[0]["name"], "cell": "",
+                       "question": "", "related": []}
+            store.replace(session["sid"], secure_filename(item.filename) or "workbook.xlsx", data, details)
+        return redirect(url_for("index"))
+
+    @app.post("/ask")
+    def ask():
+        entry = state()
+        if entry is None:
+            flash("Load a workbook before running a repair.")
+            return redirect(url_for("index"))
+        sheet = request.form.get("sheet", "")
+        cell = request.form.get("cell", "").strip().upper()
+        question = request.form.get("question", "").strip()
+        related = sorted(set(request.form.getlist("related")) - {sheet})
+        allow_write = request.form.get("mode") != "diagnose"
+        if not re.fullmatch(r"[A-Z]{1,3}[1-9]\d{0,4}", cell) or not 1 <= len(question) <= 2000:
+            flash("Enter the formula cell and a request under 2,000 characters.")
+            return redirect(url_for("index"))
+        previous = [
+            {key: turn[key] for key in ("question", "formula", "reason", "value", "status")}
+            for turn in entry["turns"] if turn["sheet"] == sheet and turn["cell"] == cell
+            and set(turn["related"]) <= set(related)
+        ][-4:]
+
+        def make_api():
+            return ChatAPI(app.config["MODEL_BASE"], app.config["MODEL"], project_key(), 0.2, 600)
+
+        try:
+            data, turn = repair_workbook(
+                entry["workbook"], sheet, cell, question, related, previous, allow_write,
+                engine_name=app.config["ENGINE"], soffice=app.config["SOFFICE"], make_api=make_api,
+            )
+        except Exception as exc:
+            app.logger.warning("Repair request stopped: %s", type(exc).__name__)
+            flash(safe_error(exc))
+        else:
+            details = entry["details"] | {"sheet": sheet, "cell": cell, "question": "", "related": related}
+            if not store.advance(entry, data, details, (entry["turns"] + [turn])[-12:]):
+                flash("The workbook changed in another request. Review the current session before retrying.")
+        return redirect(url_for("index"))
+
+    @app.get("/download")
+    def download():
+        entry = state()
+        if entry is None:
+            return ("No workbook in this session", 404)
+        name = secure_filename(entry["filename"]) or "workbook.xlsx"
+        return send_file(BytesIO(entry["workbook"]), as_attachment=True,
+                         download_name=f"{Path(name).stem}_sheetmedic.xlsx", max_age=0)
+
+    @app.post("/clear")
+    def clear():
+        state()
+        store.clear(session["sid"])
+        session.clear()
+        return redirect(url_for("index"))
+
+    @app.get("/health")
+    def health():
+        return {"status": "ready"}
+
+    @app.errorhandler(413)
+    def too_large(_):
+        flash("Use a workbook under 4 MB.")
+        return redirect(url_for("index"))
+
+    return app
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+    create_app().run(host="127.0.0.1", port=args.port, threaded=True)
