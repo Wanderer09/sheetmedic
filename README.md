@@ -67,6 +67,8 @@ From the Windows project terminal, use the portable installation's soffice.com e
 
 The compatibility check preserves task IDs, workbooks and reference answers. It copies the actual engine's initial errors into a separate task file if the reference outputs all match. Portable LibreOffice reuses one headless process with a project-local profile and temporary directory. On an API or engine interruption, rerun with the same configuration to resume from the saved task records.
 
+The [final results](final_results.md) cover 820 completed runs. The [engine audit](evidence/final_reference_check.json) records the 599 checks used to verify the frozen answers and align error hints with LibreOffice.
+
 ## Run the web app locally
 
     python -m pip install -r requirements-web.txt
