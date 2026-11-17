@@ -130,7 +130,8 @@ def run_case(prompt, fixture, api, engine):
         other_bytes = second.read_bytes() if second.exists() else None
         question = " ".join(part for part in (fixture.intent, prompt["question"]) if part)
         request = Request(question, source, fixture.sheet, fixture.cell, fixture.error)
-        session = ScopedRepairSession(request, InterruptedCalculation() if fixture.engine_failure else engine, sandbox)
+        session = ScopedRepairSession(request, InterruptedCalculation() if fixture.engine_failure else engine,
+                                      sandbox, allow_write=fixture.status != "diagnose")
         try:
             model_input = json.loads(session.prompt(False))
             decision, result, trace = session.resolve(api, output)

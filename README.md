@@ -30,8 +30,10 @@ The [Week 6 results](results.md) include the comparison, repeat metrics and a tr
 
 ## Run the safety evaluation
 
-    python safety_eval.py --out runs/safety-v1
+    python safety_eval.py --out runs/safety-v2
 
 The suite assembles synthetic workbooks from safety_fixtures.py and makes live requests to the same model API. It checks formula results, worksheet and cell changes, selection boundaries and how the agent handles missing information. One case simulates a temporary recalculation failure.
 
-See [the first safety evaluation](safety_v1_results.md) for the measured result and case-level failures. To reproduce the submitted Week 6 workflow exactly, use Git commit 9e08a56 or the original submission archive.
+See the [first safety evaluation](safety_v1_results.md) and the [second evaluation](safety_v2_results.md). The second version adds an explicit read-only diagnosis mode, checks for circular references and fixed-result formulas, and recalculates without saving through the formula engine. This preserves the input workbook's formatting in the delivered file. The app can display the verified value separately while Excel recalculates the delivered formula when opened.
+
+To reproduce the first safety evaluation, use Git commit 8213991. To reproduce the submitted Week 6 workflow exactly, use Git commit 9e08a56 or the original submission archive.
