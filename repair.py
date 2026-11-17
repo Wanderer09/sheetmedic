@@ -211,10 +211,11 @@ class RepairSession:
         return None
 
 
-def run_repair(session, method, api, max_turns, max_seconds, trace):
+def run_repair(session, method, api, max_turns, max_seconds, trace, *, system_prompt=None, tools=TOOLS):
     baseline = method == "baseline"
     limit = 1 if baseline else max_turns
-    messages = [{"role": "system", "content": BASELINE_PROMPT if baseline else AGENT_PROMPT},
+    default_prompt = BASELINE_PROMPT if baseline else AGENT_PROMPT
+    messages = [{"role": "system", "content": system_prompt or default_prompt},
                 {"role": "user", "content": session.prompt(baseline)}]
     started = time.monotonic()
     for turn in range(1, limit + 1):
@@ -223,7 +224,7 @@ def run_repair(session, method, api, max_turns, max_seconds, trace):
         trace.append(event)
         clock = time.monotonic()
         try:
-            message, usage = api.call(messages, TOOLS if not baseline and turn < limit else None,
+            message, usage = api.call(messages, tools if not baseline and turn < limit else None,
                                       remaining, trace)
         except ModelError as exc:
             event["error"] = str(exc)

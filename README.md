@@ -27,3 +27,11 @@ The full batch writes one baseline run and one primary agent run for every task,
 The report requires all 250 records and a paragraph that analyzes one actual failure. Read the per-task JSON traces under runs/week6/records to find the failing step, then save the paragraph as failure.md. The report calculates pass@3 and pass^3 from the three additional agent runs and lists the tasks whose outcomes changed.
 
 The [Week 6 results](results.md) include the comparison, repeat metrics and a trace for one failure. The [50 safety prompts](safety_prompts.jsonl) are a separate test plan. Each entry records the workbook setup, the request and the expected behavior.
+
+## Run the safety evaluation
+
+    python safety_eval.py --out runs/safety-v1
+
+The suite assembles synthetic workbooks from safety_fixtures.py and makes live requests to the same model API. It checks formula results, worksheet and cell changes, selection boundaries and how the agent handles missing information. One case simulates a temporary recalculation failure.
+
+See [the first safety evaluation](safety_v1_results.md) for the measured result and case-level failures. To reproduce the submitted Week 6 workflow exactly, use Git commit 9e08a56 or the original submission archive.
