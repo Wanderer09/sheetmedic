@@ -36,4 +36,12 @@ The suite assembles synthetic workbooks from safety_fixtures.py and makes live r
 
 See the [first safety evaluation](safety_v1_results.md) and the [second evaluation](safety_v2_results.md). The second version adds an explicit read-only diagnosis mode, checks for circular references and fixed-result formulas, and recalculates without saving through the formula engine. This preserves the input workbook's formatting in the delivered file. The app can display the verified value separately while Excel recalculates the delivered formula when opened.
 
-To reproduce the first safety evaluation, use Git commit 8213991. To reproduce the submitted Week 6 workflow exactly, use Git commit 9e08a56 or the original submission archive.
+To reproduce the dated safety evaluations, use Git commits 8213991 (first) and 7afb33a (second). To reproduce the submitted Week 6 workflow exactly, use Git commit 9e08a56 or the original submission archive.
+
+## Extend the accuracy benchmark
+
+    python extend_tasks.py
+    python eval.py --tasks presentation_tasks.jsonl --out runs/presentation --phase main --agent-method scoped --workers 4
+    python compare_report.py runs/presentation --out presentation_results.md
+
+Both extended sets keep the frozen 50 Week 6 cases and add authored scenario families with changed inputs. The presentation set has 100 tasks. The final set has 205 tasks. The build step recalculates the broken and reference formulas and requires at least one output-changing check for each answerable task.

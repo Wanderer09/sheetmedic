@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 from openpyxl import load_workbook
 
 from repair import ChatAPI, Decision, ModelError, RepairSession, Request, project_key, run_repair
+from scoped_repair import ScopedRepairSession
 from workbooks import calculation_engine, same_value, set_literal, snapshot
 
 
@@ -93,19 +94,31 @@ def execute(task, task_dir, method, phase, api, engine, limits, run_dir):
                       task["runtime_error"])
     with tempfile.TemporaryDirectory() as scratch:
         directory = Path(scratch)
-        session = RepairSession(request, engine, directory)
-        decision = run_repair(session, method, api, limits.max_turns, limits.max_seconds, events)
         output = run_dir / "workbooks" / method / phase / f"{task['id']}.xlsx"
         visible = None
-        if decision.status in ("repair", "needs_info"):
+        if method == "scoped":
+            session = ScopedRepairSession(request, engine, directory)
             try:
                 output.parent.mkdir(parents=True, exist_ok=True)
-                visible = session.materialize(decision, output)
-                events.append({"kind": "apply", "result": visible})
-            except Exception as exc:
-                decision = Decision("invalid", reason=f"Workbook engine rejected the repair: {exc}")
-                events.append({"kind": "apply", "error": decision.reason})
-        session.book.close()
+                decision, visible, events = session.resolve(
+                    api, output, max_turns=limits.max_turns, max_seconds=limits.max_seconds
+                )
+            finally:
+                session.book.close()
+        else:
+            session = RepairSession(request, engine, directory)
+            try:
+                decision = run_repair(session, method, api, limits.max_turns, limits.max_seconds, events)
+                if decision.status in ("repair", "needs_info"):
+                    try:
+                        output.parent.mkdir(parents=True, exist_ok=True)
+                        visible = session.materialize(decision, output)
+                        events.append({"kind": "apply", "result": visible})
+                    except Exception as exc:
+                        decision = Decision("invalid", reason=f"Workbook engine rejected the repair: {exc}")
+                        events.append({"kind": "apply", "error": decision.reason})
+            finally:
+                session.book.close()
         latency = time.monotonic() - start
         scoring_start = time.monotonic()
         passed, reason, checks = grade(task, decision, request.workbook, output, visible, engine, directory)
@@ -142,7 +155,7 @@ def task_fingerprint(path, tasks):
 
 def implementation_fingerprint():
     digest = hashlib.sha256()
-    for filename in ("eval.py", "repair.py", "workbooks.py"):
+    for filename in ("eval.py", "repair.py", "workbooks.py", "scoped_repair.py"):
         digest.update(Path(__file__).with_name(filename).read_bytes())
     return digest.hexdigest()
 
@@ -186,6 +199,7 @@ def run(args, tasks, api, engine):
         "api_host": target.hostname, "temperature": args.temperature, "max_turns": args.max_turns,
         "max_seconds": args.max_seconds, "max_tokens": args.max_tokens,
         "implementation": implementation_fingerprint(), "workers": args.workers,
+        "agent_method": args.agent_method,
     }
     manifest = args.out / "manifest.json"
     if manifest.exists():
@@ -193,11 +207,10 @@ def run(args, tasks, api, engine):
             raise ValueError("This output folder contains a different configuration. Use a new folder.")
     else:
         write_json(manifest, config)
-    phases = {
-        "all": [BASELINE_MAIN, AGENT_MAIN, *REPEATS],
-        "main": [BASELINE_MAIN, AGENT_MAIN],
-        "repeats": REPEATS,
-    }[args.phase]
+    main = (args.agent_method, "main")
+    repeats = [(args.agent_method, phase) for _, phase in REPEATS]
+    phases = {"all": [BASELINE_MAIN, main, *repeats], "main": [BASELINE_MAIN, main],
+              "repeats": repeats}[args.phase]
     selected = [task for task in tasks if not args.task_id or task["id"] in args.task_id]
     if not selected or (args.task_id and set(args.task_id) != {task["id"] for task in selected}):
         raise ValueError("One or more selected task IDs are not in the dataset.")
@@ -228,6 +241,7 @@ def main():
     parser.add_argument("--tasks", default=Path("tasks.jsonl"), type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--phase", choices=("all", "main", "repeats"), default="all")
+    parser.add_argument("--agent-method", choices=("agent", "scoped"), default="agent")
     parser.add_argument("--task-id", action="append")
     parser.add_argument("--model", default=os.getenv("SHEETMEDIC_MODEL", "gpt-4.1-mini-2025-04-14"))
     parser.add_argument("--base-url", default=os.getenv("SHEETMEDIC_BASE_URL", "https://api.openai.com/v1"))

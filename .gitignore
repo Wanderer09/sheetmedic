@@ -11,4 +11,6 @@ upstream/
 fixtures/
 tasks.jsonl
 dev_tasks.jsonl
+presentation_tasks.jsonl
+final_tasks.jsonl
 ~$*

@@ -207,12 +207,12 @@ def calibrate(cases, engine):
     return groups
 
 
-def make_records(cases, checked, group, output):
+def make_records(cases, checked, group, output, *, prefix=None):
     folder = output / "fixtures" / group
     folder.mkdir(parents=True, exist_ok=True)
     records = []
     for index, (case, results) in enumerate(zip(cases, checked, strict=True), start=1):
-        task_id = f"t{index:02}" if group == "main" else f"dev{index:02}"
+        task_id = f"{prefix or ('t' if group == 'main' else 'dev')}{index:02}"
         path = folder / f"{task_id}.xlsx"
         task = {"id": task_id, "type": "unanswerable" if case.gold is None else "exact",
                 "category": case.category, "question": case.question,
