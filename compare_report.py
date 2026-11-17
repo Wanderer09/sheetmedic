@@ -60,9 +60,6 @@ def final_comparison(run_dir, config, ids):
     methods = config["comparison_methods"]
     if len(ids) < 200 or set(methods) != {"baseline", "scoped", "planned", "sheetagent"}:
         raise ValueError("The final comparison needs 200+ tasks and all four methods.")
-    rescoring = config.get("rescoring")
-    if rescoring and (not rescoring.get("complete") or rescoring.get("record_count") != 4 * len(ids)):
-        raise ValueError("Offline rescoring is incomplete.")
     order = ("scoped", "planned", "baseline", "sheetagent")
     records = {method: read_runs(run_dir, ids, method, "main") for method in order}
     summaries = [summary(records[method]) for method in order]
@@ -80,9 +77,7 @@ def final_comparison(run_dir, config, ids):
         lines[3:3] = [
             f"API: Responses. Reasoning effort: {config['reasoning_effort']}. "
             f"Per-response output limit: {config['max_tokens']} tokens, including reasoning tokens. "
-            "The model does not support temperature. " +
-            ("This report applies the corrected grader to the frozen model outputs."
-             if rescoring else "This run uses the same task set and grader as the earlier model."),
+            "The model does not support temperature. This run uses the same task set and grader as the earlier model.",
             "",
         ]
     for metric, *values in zip(METRICS, *summaries, strict=True):
@@ -96,31 +91,6 @@ def final_comparison(run_dir, config, ids):
     for group, indices in groups.items():
         values = [str(sum(records[method][i]["passed"] for i in indices)) for method in order]
         lines.append(f"| {group} | {' | '.join(values)} | {len(indices)} |")
-    if rescoring:
-        lines += [
-            "", "## Offline rescoring", "",
-            f"Grader: {rescoring['grader_version']}. All {rescoring['record_count']} saved decisions and "
-            "output workbooks were rescored with one shared grader. Visible outputs and hidden-input checks "
-            "were recalculated locally. No model calls or new model tokens were used. Task data, reference "
-            "answers, original traces and workbooks were verified unchanged by SHA-256 fingerprints.", "",
-            "Clarification checks now accept direct input questions and equivalent wording such as 'twice', "
-            "'Should ...?' and 'Does ...?'. They require a question/request about the relevant missing input "
-            "or choice and retain the rubric's required alternatives/diagnosis. These are deterministic "
-            "English rubric checks, not an LLM judge. Outside-target float values allow up to eight ULPs "
-            "of serialization rounding; integers, text, cell types and formulas still compare exactly. "
-            "Calculated-output tolerances and reference checks were not changed.", "",
-            f"| Score version | {columns} |", f"| --- | {numbers} |",
-        ]
-        for label, key in (("Original automatic score", "original_grading"), ("Corrected score", None)):
-            values = [str(sum((row[key] if key else row)["passed"] for row in records[method]))
-                      + f"/{len(ids)}" for method in order]
-            lines.append(f"| {label} | {' | '.join(values)} |")
-        lines += ["", f"Offline scoring took {rescoring['elapsed_s']:.2f} seconds, excluding engine startup. "
-                  "Turns, latency and token metrics in the main table remain those of the original model runs. "
-                  "The original scores are retained in each rescored record under original_grading. "
-                  "See [the rescoring audit](evidence/gpt61sol_rescore_audit.json) for all changed decisions "
-                  "and remaining failures. The earlier model's uncorrected scores are historical and should "
-                  "not be used as a controlled model comparison against this corrected table."]
     lines += [
         "", "The separate 50-task safety evaluation used the earlier gpt-4.1-mini and Excel configuration. "
         "Its score is not a new safety measurement of this model run. "

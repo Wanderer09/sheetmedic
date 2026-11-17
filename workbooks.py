@@ -125,30 +125,6 @@ def snapshot(book):
     }
 
 
-def same_cell(before, after):
-    """Compare stored cells, allowing only tiny float serialization differences.
-
-    Eight ULPs cover decimal/binary round trips without a broad relative/absolute
-    tolerance. Integer values (including large numeric IDs), types, text and
-    formulas remain exact. This is stricter than calculated-output comparison.
-    """
-    if before is None or after is None:
-        return before is after
-    kind, left = before
-    other_kind, right = after
-    if kind != other_kind:
-        return False
-    if isinstance(left, bool) or isinstance(right, bool):
-        return type(left) is type(right) and left == right
-    if kind == "n" and isinstance(left, float) and isinstance(right, float):
-        if not math.isfinite(left) or not math.isfinite(right):
-            return left == right
-        if left.is_integer() and right.is_integer():
-            return left == right
-        return abs(left - right) <= 8 * max(math.ulp(left), math.ulp(right))
-    return left == right
-
-
 def same_value(actual, expected):
     if expected is None or expected == "":
         return actual is None or actual == ""

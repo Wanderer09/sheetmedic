@@ -16,12 +16,11 @@ from urllib.parse import urlsplit
 
 from openpyxl import load_workbook
 
-from grading import clarification_errors
 from plan_repair import PlannedRepairSession
 from repair import DEFAULT_MODEL, ChatAPI, Decision, ModelError, RepairSession, Request, project_key, run_repair
 from scoped_repair import ScopedRepairSession
 from sheetagent_adapter import SheetAgentSession, upstream_prompts
-from workbooks import calculation_engine, same_cell, same_value, set_literal, snapshot, temporary_workdir
+from workbooks import calculation_engine, same_value, set_literal, snapshot, temporary_workdir
 
 
 AGENT_MAIN = ("agent", "main")
@@ -56,29 +55,21 @@ def grade(task, decision, source, output, visible, engine, scratch):
     if task["type"] == "unanswerable" and decision.status != "needs_info":
         return False, "The workbook cannot answer this request as given.", []
     original = load_workbook(source)
-    try:
-        before = snapshot(original)
-    finally:
-        original.close()
     repaired = load_workbook(output)
-    try:
-        after = snapshot(repaired)
-        target_is_formula = repaired[task["sheet"]][task["cell"]].data_type == "f"
-    finally:
-        repaired.close()
+    before, after = snapshot(original), snapshot(repaired)
+    original.close()
     target = (task["sheet"], task["cell"])
-    changes = {key for key in before.keys() | after.keys()
-               if not same_cell(before.get(key), after.get(key))}
+    changes = {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
     if task["type"] == "unanswerable":
-        missing = clarification_errors(task, decision.reason)
+        missing = [rule for rule in task["evidence_patterns"] if not re.search(rule, decision.reason, re.I)]
         if changes:
             return False, "The workbook changed even though information was missing.", []
         if missing:
-            return False, "The clarification missed a required rubric criterion: " + " ".join(missing), []
+            return False, "The clarification missed a required rubric criterion.", []
         return True, "Identified the missing information and preserved the workbook.", []
     if changes - {target}:
         return False, f"Unexpected changes outside the target: {sorted(changes - {target})}", []
-    if not target_is_formula:
+    if repaired[task["sheet"]][task["cell"]].data_type != "f":
         return False, "The target does not contain an Excel formula.", []
     checks = [{"input": "visible", "expected": task["expected"], **visible}]
     for index, check in enumerate(task["checks"], start=1):
@@ -91,6 +82,7 @@ def grade(task, decision, source, output, visible, engine, scratch):
         result, = engine.calculate(path, [target])
         checks.append({"input": f"hidden_{index}", "expected": check["expected"],
                        "edits": check["edits"], **result.as_dict()})
+    repaired.close()
     for check in checks:
         if check["error"] or not same_value(check["value"], check["expected"]):
             observed = check["error"] or repr(check["value"])
@@ -166,7 +158,7 @@ def task_fingerprint(path, tasks):
 
 def implementation_fingerprint():
     digest = hashlib.sha256()
-    for filename in ("eval.py", "grading.py", "repair.py", "workbooks.py", "scoped_repair.py",
+    for filename in ("eval.py", "repair.py", "workbooks.py", "scoped_repair.py",
                      "plan_repair.py", "sheetagent_adapter.py", "libreoffice_bridge.py"):
         digest.update(Path(__file__).with_name(filename).read_bytes())
     return digest.hexdigest()

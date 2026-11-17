@@ -4,9 +4,9 @@ SheetMedic is a course project for diagnosing, repairing, and testing spreadshee
 
 The [Chinese implementation and experiment report](PROJECT_REPORT_zh.md) describes the current system, final comparison, earlier repeat runs, safety evaluation and limitations.
 
-The latest 205-task comparison uses **gpt-6.1-sol**. Its 820 frozen runs have been uniformly rescored after fixing clarification false negatives and float serialization false alarms. The corrected scores are single-call 204/205, ReAct 201/205, plan-test-replan 200/205 and adapted SheetAgent 188/205. See [the corrected results](final_results_gpt61sol.md), [rescoring audit](evidence/gpt61sol_rescore_audit.json) and [original run metadata](evidence/gpt61sol_run_audit.json). Rescoring made no model calls.
+The latest 205-task comparison uses **gpt-6.1-sol**. See [its results](final_results_gpt61sol.md) and the [verified run metadata](evidence/gpt61sol_run_audit.json). The earlier model results remain available below.
 
-A [paired failure analysis](case_analysis_gpt61sol.md) explains the corrected comparison: no tasks passed only with ReAct; three passed only with the single-call baseline. The [original automatic scores](final_results_gpt61sol_original.md) remain available as historical results, along with the earlier model reports below. Those older scores have not been rescored and are not controlled comparisons against the corrected table.
+A [paired failure analysis](case_analysis_gpt61sol.md) found clarification-grading false negatives and a floating-point serialization false alarm. The original three-task margin does not establish an agent accuracy advantage. The raw results are retained alongside the audit.
 
 Install the Python dependencies with python -m pip install -r requirements.txt. Workbook operations use openpyxl. Formula recalculation uses Microsoft Excel through background COM automation on Windows or a local LibreOffice installation.
 
@@ -75,19 +75,10 @@ The compatibility check preserves task IDs, workbooks and reference answers. It 
 
 The [final results](final_results.md) cover 820 completed runs. The [engine audit](evidence/final_reference_check.json) records the 599 checks used to verify the frozen answers and align error hints with LibreOffice.
 
-For a new gpt-6.1-sol comparison, use a fresh output directory. The following launches model calls; do not use the frozen source directory as its output:
+For the new gpt-6.1-sol comparison, use a separate output directory:
 
-    python eval.py --tasks final_tasks_libreoffice.jsonl --out runs/new-gpt61sol --phase final --workers 6 --engine libreoffice --soffice $lo
-    python compare_report.py runs/new-gpt61sol --out new_results.md
-
-To rescore the saved GPT-6.1 Sol experiment **without model calls**, use a new, empty output directory:
-
-    python rescore.py runs/final-gpt61sol --out runs/regrade-check --soffice $lo
-    python compare_report.py runs/regrade-check --out regraded_results.md
-
-The offline script blocks ChatAPI and HTTPX requests, checks the original task/workbook fingerprint and calculation-engine version, and verifies that the source records and output workbooks stay unchanged. It applies the same corrected rubric to all four methods and recalculates visible and hidden inputs locally. Per-task original grades remain in original_grading; model decisions, traces, latency and token usage are preserved. The local corrected run is runs/final-gpt61sol-rescored. Detailed traces and generated workbooks remain local under the ignored runs directory; the aggregate audit and reports are committed.
-
-Clarification checks require a relevant input/choice request and the rubric's required alternatives or missing-data diagnosis. They remain deterministic English rules, rather than an LLM judge. Non-target numeric floats allow eight ULPs of serialization rounding, while integer values, text, types and formulas compare exactly. Formula-output tolerances and expected answers are unchanged. Run the regression checks with python -m unittest discover -s tests -v.
+    python eval.py --tasks final_tasks_libreoffice.jsonl --out runs/final-gpt61sol --phase final --workers 6 --engine libreoffice --soffice $lo
+    python compare_report.py runs/final-gpt61sol --out final_results_gpt61sol.md
 
 ## Run the web app locally
 
