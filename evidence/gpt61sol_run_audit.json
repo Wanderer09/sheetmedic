@@ -1,0 +1,50 @@
+{
+  "requested_model": "gpt-6.1-sol",
+  "api_endpoint": "responses",
+  "reasoning_effort": "medium",
+  "temperature": null,
+  "max_output_tokens": 600,
+  "task_fingerprint": "9167d97f6f5f4546c7b33c4a8dec04e69de6d622148ad32199a850513ae874f5",
+  "implementation": "c3fbbbbec15bda2807d910c1c00ae46805b6ffa953c6aa59fee94a7fff7d524c",
+  "task_count": 205,
+  "run_count": 820,
+  "model_request_count": 2287,
+  "response_statuses": {
+    "completed": 2287
+  },
+  "transport_errors": 0,
+  "engine_version": "LibreOffice 26.2.4.2 0229ac93fcf0d7cbc6376066c6f35021cef002dc (persistent UNO)",
+  "seconds_from_start_file_to_last_log": 940.75,
+  "start_local": "2026-11-17T11:26:14.598705",
+  "last_output_local": "2026-11-17T11:41:55.345869",
+  "method_results": {
+    "baseline": {
+      "tasks": 205,
+      "passed": 190,
+      "previous_passed": 185,
+      "answerable_passed": 177,
+      "clarification_passed": 13
+    },
+    "scoped": {
+      "tasks": 205,
+      "passed": 193,
+      "previous_passed": 187,
+      "answerable_passed": 176,
+      "clarification_passed": 17
+    },
+    "planned": {
+      "tasks": 205,
+      "passed": 188,
+      "previous_passed": 185,
+      "answerable_passed": 174,
+      "clarification_passed": 14
+    },
+    "sheetagent": {
+      "tasks": 205,
+      "passed": 178,
+      "previous_passed": 171,
+      "answerable_passed": 173,
+      "clarification_passed": 5
+    }
+  }
+}

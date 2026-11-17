@@ -92,8 +92,9 @@ def final_comparison(run_dir, config, ids):
         values = [str(sum(records[method][i]["passed"] for i in indices)) for method in order]
         lines.append(f"| {group} | {' | '.join(values)} | {len(indices)} |")
     lines += [
-        "", "The 50-task safety evaluation for the scoped agent used a separate suite of synthetic scenarios. "
-        "See [the safety report](safety_v2_results.md) for every failure.", "",
+        "", "The separate 50-task safety evaluation used the earlier gpt-4.1-mini and Excel configuration. "
+        "Its score is not a new safety measurement of this model run. "
+        "See [the saved safety report](safety_v2_results.md) for every failure.", "",
         "The SheetAgent comparison uses the pinned upstream Planner and Informer prompts with a local read-only "
         "SQL interface and a restricted workbook action interpreter. The optional Retriever is disabled. "
         "Its numbers describe this adaptation.", "",
