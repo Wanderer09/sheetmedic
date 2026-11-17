@@ -9,7 +9,6 @@ import json
 import os
 from pathlib import Path
 import re
-import tempfile
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.workbook.defined_name import DefinedName
@@ -18,7 +17,7 @@ from eval import engine_for_batch, write_json
 from repair import ChatAPI, ModelError, Request, project_key
 from safety_fixtures import fixtures
 from scoped_repair import ScopedRepairSession
-from workbooks import same_value, set_literal, snapshot
+from workbooks import same_value, set_literal, snapshot, temporary_workdir
 
 
 class InterruptedCalculation:
@@ -118,7 +117,7 @@ def output_results(fixture, source, output, decision, visible, trace, engine, sa
 
 
 def run_case(prompt, fixture, api, engine):
-    with tempfile.TemporaryDirectory() as directory:
+    with temporary_workdir("safety") as directory:
         sandbox = Path(directory)
         source = sandbox / "input.xlsx"
         output = sandbox / "output.xlsx"

@@ -4,6 +4,8 @@ SheetMedic is a course project for diagnosing, repairing, and testing spreadshee
 
 Install the Python dependencies with python -m pip install -r requirements.txt. Workbook operations use openpyxl. Formula recalculation uses Microsoft Excel through background COM automation on Windows or a local LibreOffice installation.
 
+On Windows, run . .\Use-ProjectStorage.ps1 from the repository folder before installing dependencies or launching browser tools. This sets their cache paths for the current terminal to the repository's ignored .scratch directory. Workbook fixtures, intermediate recalculations and app state also default to project-local paths. The script does not change system-wide settings.
+
 ## Prepare the evaluation tasks
 
 Download [FoRepBenchmarks.json](https://github.com/microsoft/prose-benchmarks/blob/main/FoRepBench/dataset/FoRepBenchmarks.json) from Microsoft PROSE. The preparation script checks the source's Git blob SHA before reading it. Run:
@@ -47,6 +49,23 @@ To reproduce the dated safety evaluations, use Git commits 8213991 (first) and 7
 Both extended sets keep the frozen 50 Week 6 cases and add authored scenario families with changed inputs. The presentation set has 100 tasks. The final set has 205 tasks. The build step recalculates the broken and reference formulas and requires at least one output-changing check for each answerable task.
 
 The [presentation results](presentation_results.md) record all 100 matched tasks. Use Git commit 27a3e11 to reproduce that evaluation configuration.
+
+## Run the final comparison
+
+The final batch compares the single-call baseline, scoped ReAct, plan-test-replan and an adapted SheetAgent workflow on the same 205 tasks. The SheetAgent adapter loads its original Planner and Informer prompts from an upstream checkout. It uses local read-only SQLite and a restricted workbook action interpreter. It does not run the optional Retriever.
+
+    git clone https://github.com/cybisolated/SheetAgent.git upstream/SheetAgent
+    git -C upstream/SheetAgent checkout --detach a8c721b905110c315d7b94bd1fc37c3ff0fbbb05
+
+From the Windows project terminal, use the portable installation's soffice.com executable:
+
+    . .\Use-ProjectStorage.ps1
+    $lo = (Resolve-Path -LiteralPath '.scratch/libreoffice-portable/App/libreoffice/program/soffice.com').Path
+    python check_engine.py --tasks final_tasks.jsonl --soffice $lo --out runs/final-libreoffice/reference-check.json --adapt-errors final_tasks_libreoffice.jsonl
+    python eval.py --tasks final_tasks_libreoffice.jsonl --out runs/final-libreoffice --phase final --workers 6 --engine libreoffice --soffice $lo
+    python compare_report.py runs/final-libreoffice --out final_results.md
+
+The compatibility check preserves task IDs, workbooks and reference answers. It copies the actual engine's initial errors into a separate task file if the reference outputs all match. Portable LibreOffice reuses one headless process with a project-local profile and temporary directory. On an API or engine interruption, rerun with the same configuration to resume from the saved task records.
 
 ## Run the web app locally
 

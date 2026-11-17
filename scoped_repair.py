@@ -98,6 +98,9 @@ class ScopedRepairSession(RepairSession):
             tools = [tool for tool in TOOLS if tool["function"]["name"] == "read_range"]
         decision = run_repair(self, "agent", api, max_turns, max_seconds, trace,
                               system_prompt=system_prompt, tools=tools)
+        return self.finalize(decision, target_path, trace)
+
+    def finalize(self, decision, target_path, trace):
         result = None
         if not self.allow_write and decision.status == "repair":
             trace.append({"kind": "apply", "error": "Read-only request."})

@@ -7,17 +7,28 @@ from pathlib import Path
 from report import read_runs, summary
 
 
+LABELS = {
+    "baseline": "Single-call baseline",
+    "agent": "SheetMedic ReAct",
+    "scoped": "SheetMedic scoped ReAct",
+    "planned": "SheetMedic plan-test-replan",
+    "sheetagent": "SheetAgent adapted",
+}
+METRICS = ("Accuracy", "Average turns", "Mean latency (s)", "p95 latency (s)", "Average tokens")
+
+
 def paired_summary(agent, baseline):
     left, right = summary(agent), summary(baseline)
     return [f"| {key} | {a} | {b} |" for key, a, b in zip(
-        ("Accuracy", "Average turns", "Mean latency (s)", "p95 latency (s)", "Average tokens"),
-        left, right, strict=True,
+        METRICS, left, right, strict=True,
     )]
 
 
 def build_report(run_dir):
     config = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     ids = config["task_ids"]
+    if "comparison_methods" in config:
+        return final_comparison(run_dir, config, ids)
     method = config["agent_method"]
     agent = read_runs(run_dir, ids, method, "main")
     baseline = read_runs(run_dir, ids, "baseline", "main")
@@ -42,6 +53,47 @@ def build_report(run_dir):
     lines += ["", f"Only the agent passed {len(only_agent)} tasks. Only the baseline passed {len(only_baseline)}.", "",
               "The authored extension uses template families with several data variants. "
               "This evaluation describes behavior on these tasks rather than independent estimates for every variant."]
+    return "\n".join(lines) + "\n"
+
+
+def final_comparison(run_dir, config, ids):
+    methods = config["comparison_methods"]
+    if len(ids) < 200 or set(methods) != {"baseline", "scoped", "planned", "sheetagent"}:
+        raise ValueError("The final comparison needs 200+ tasks and all four methods.")
+    order = ("scoped", "planned", "baseline", "sheetagent")
+    records = {method: read_runs(run_dir, ids, method, "main") for method in order}
+    summaries = [summary(records[method]) for method in order]
+    columns = " | ".join(LABELS[method] for method in order)
+    numbers = " | ".join("---:" for _ in order)
+    lines = [
+        "# SheetMedic final evaluation", "",
+        f"Model: {config['model']}. Recalculation: {config['engine']} {config['engine_version']}.",
+        f"Each method ran once on the same {len(ids)} tasks. The agent workflows shared the same "
+        f"limit of {config['max_turns']} model requests per task. Accuracy is the fraction of tasks that passed "
+        "the shared execution checks or missing-information rubric.", "",
+        f"| Metric | {columns} |", f"| --- | {numbers} |",
+    ]
+    for metric, *values in zip(METRICS, *summaries, strict=True):
+        lines.append(f"| {metric} | {' | '.join(values)} |")
+    lines += ["", f"| Task group | {columns} | Number of tasks |", f"| --- | {numbers} | ---: |"]
+    groups = {
+        "Frozen Week 6": [i for i, task_id in enumerate(ids) if task_id.startswith("t")],
+        "Authored extension": [i for i, task_id in enumerate(ids) if task_id.startswith("x")],
+        "Unanswerable": [i for i, item in enumerate(records["scoped"]) if item["type"] == "unanswerable"],
+    }
+    for group, indices in groups.items():
+        values = [str(sum(records[method][i]["passed"] for i in indices)) for method in order]
+        lines.append(f"| {group} | {' | '.join(values)} | {len(indices)} |")
+    lines += [
+        "", "The 50-task safety evaluation for the scoped agent used a separate suite of synthetic scenarios. "
+        "See [the safety report](safety_v2_results.md) for every failure.", "",
+        "The SheetAgent comparison uses the pinned upstream Planner and Informer prompts with a local read-only "
+        "SQL interface and a restricted workbook action interpreter. The optional Retriever is disabled. "
+        "Its numbers describe this adaptation.", "",
+        "The authored tasks include templates with different inputs. Their aggregate pass rate describes this "
+        "benchmark and does not estimate performance on independent spreadsheet tasks. Visible recalculation "
+        "can validate execution while still missing semantic errors that only appear on changed inputs.",
+    ]
     return "\n".join(lines) + "\n"
 
 

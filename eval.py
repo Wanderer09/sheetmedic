@@ -11,20 +11,23 @@ import os
 from pathlib import Path
 import re
 import sys
-import tempfile
 import time
 from urllib.parse import urlsplit
 
 from openpyxl import load_workbook
 
+from plan_repair import PlannedRepairSession
 from repair import ChatAPI, Decision, ModelError, RepairSession, Request, project_key, run_repair
 from scoped_repair import ScopedRepairSession
-from workbooks import calculation_engine, same_value, set_literal, snapshot
+from sheetagent_adapter import SheetAgentSession, upstream_prompts
+from workbooks import calculation_engine, same_value, set_literal, snapshot, temporary_workdir
 
 
 AGENT_MAIN = ("agent", "main")
 BASELINE_MAIN = ("baseline", "main")
 REPEATS = [("agent", f"repeat{i}") for i in range(1, 4)]
+FINAL_METHODS = ("baseline", "scoped", "planned", "sheetagent")
+SESSIONS = {"scoped": ScopedRepairSession, "planned": PlannedRepairSession, "sheetagent": SheetAgentSession}
 
 
 def load_tasks(path):
@@ -92,12 +95,12 @@ def execute(task, task_dir, method, phase, api, engine, limits, run_dir):
     start = time.monotonic()
     request = Request(task["question"], task_dir / task["workbook"], task["sheet"], task["cell"],
                       task["runtime_error"])
-    with tempfile.TemporaryDirectory() as scratch:
+    with temporary_workdir("eval") as scratch:
         directory = Path(scratch)
         output = run_dir / "workbooks" / method / phase / f"{task['id']}.xlsx"
         visible = None
-        if method == "scoped":
-            session = ScopedRepairSession(request, engine, directory)
+        if method in SESSIONS:
+            session = SESSIONS[method](request, engine, directory)
             try:
                 output.parent.mkdir(parents=True, exist_ok=True)
                 decision, visible, events = session.resolve(
@@ -155,13 +158,19 @@ def task_fingerprint(path, tasks):
 
 def implementation_fingerprint():
     digest = hashlib.sha256()
-    for filename in ("eval.py", "repair.py", "workbooks.py", "scoped_repair.py"):
+    for filename in ("eval.py", "repair.py", "workbooks.py", "scoped_repair.py",
+                     "plan_repair.py", "sheetagent_adapter.py", "libreoffice_bridge.py"):
         digest.update(Path(__file__).with_name(filename).read_bytes())
     return digest.hexdigest()
 
 
 @contextmanager
 def engine_for_batch(args):
+    if args.engine == "libreoffice":
+        # Each conversion creates an independent profile. No COM thread is needed.
+        with calculation_engine(args.engine, args.soffice) as engine:
+            yield engine
+        return
     # Excel COM objects stay on the single thread that opened Excel.
     with ThreadPoolExecutor(max_workers=1) as worker:
         context = calculation_engine(args.engine, args.soffice)
@@ -180,14 +189,14 @@ def engine_for_batch(args):
 
 
 def save_result(result, record, index, total):
+    if result["decision"]["status"] == "error":
+        error_log = record.parents[3] / "errors" / result["method"] / result["phase"]
+        write_json(error_log / f"{result['id']}-{time.time_ns()}.json", result)
+        raise ModelError(f"Batch interrupted at {result['id']}: {result['decision']['reason']}")
     write_json(record, result)
     status = "PASS" if result["passed"] else "FAIL"
     print(f"{result['method']}/{result['phase']} {index}/{total} {result['id']} {status} "
           f"{result['turns']} turns, {result['latency_s']:.2f}s", flush=True)
-    if result["decision"]["status"] == "error":
-        reason = result["decision"]["reason"]
-        if any(f"HTTP {code}" in reason for code in (401, 402, 403, 404, 429)):
-            raise ModelError(f"Paused batch after recording {result['id']}: {reason}")
 
 
 def run(args, tasks, api, engine):
@@ -201,6 +210,8 @@ def run(args, tasks, api, engine):
         "implementation": implementation_fingerprint(), "workers": args.workers,
         "agent_method": args.agent_method,
     }
+    if args.phase == "final":
+        config["comparison_methods"] = list(FINAL_METHODS)
     manifest = args.out / "manifest.json"
     if manifest.exists():
         if json.loads(manifest.read_text(encoding="utf-8")) != config:
@@ -210,7 +221,7 @@ def run(args, tasks, api, engine):
     main = (args.agent_method, "main")
     repeats = [(args.agent_method, phase) for _, phase in REPEATS]
     phases = {"all": [BASELINE_MAIN, main, *repeats], "main": [BASELINE_MAIN, main],
-              "repeats": repeats}[args.phase]
+              "repeats": repeats, "final": [(method, "main") for method in FINAL_METHODS]}[args.phase]
     selected = [task for task in tasks if not args.task_id or task["id"] in args.task_id]
     if not selected or (args.task_id and set(args.task_id) != {task["id"] for task in selected}):
         raise ValueError("One or more selected task IDs are not in the dataset.")
@@ -240,8 +251,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tasks", default=Path("tasks.jsonl"), type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--phase", choices=("all", "main", "repeats"), default="all")
-    parser.add_argument("--agent-method", choices=("agent", "scoped"), default="agent")
+    parser.add_argument("--phase", choices=("all", "main", "repeats", "final"), default="all")
+    parser.add_argument("--agent-method", choices=("agent", *SESSIONS), default="agent")
     parser.add_argument("--task-id", action="append")
     parser.add_argument("--model", default=os.getenv("SHEETMEDIC_MODEL", "gpt-4.1-mini-2025-04-14"))
     parser.add_argument("--base-url", default=os.getenv("SHEETMEDIC_BASE_URL", "https://api.openai.com/v1"))
@@ -257,6 +268,8 @@ def main():
         parser.error("Invalid model turn, time or output-token limit.")
     try:
         tasks = load_tasks(args.tasks)
+        if args.phase == "final" or args.agent_method == "sheetagent":
+            upstream_prompts()
         if args.tasks.name == "tasks.jsonl":
             counts = Counter(task["category"] for task in tasks)
             if len(tasks) != 50 or counts["edge"] < 3 or counts["unanswerable"] < 2:

@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install --no-install-recommends -y libreoffice-cal
     && install -d -o sheetmedic -g sheetmedic /data
 COPY requirements.txt requirements-web.txt ./
 RUN pip install --no-cache-dir -r requirements-web.txt
-COPY app.py repair.py scoped_repair.py uploads.py workbooks.py ./
+COPY app.py repair.py scoped_repair.py uploads.py workbooks.py libreoffice_bridge.py ./
 COPY templates/ templates/
 COPY static/ static/
 USER sheetmedic

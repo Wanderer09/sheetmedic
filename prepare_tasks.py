@@ -6,12 +6,11 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import tempfile
 
 from openpyxl import Workbook
 from openpyxl.utils.cell import coordinate_from_string, column_index_from_string
 
-from workbooks import calculation_engine, check_formula, same_value, set_literal
+from workbooks import calculation_engine, check_formula, same_value, set_literal, temporary_workdir
 
 
 UPSTREAM = "https://github.com/microsoft/prose-benchmarks/blob/main/FoRepBench/dataset/FoRepBenchmarks.json"
@@ -185,7 +184,7 @@ def calibrate(cases, engine):
             sheet = book.create_sheet(f"C{len(locations):04}")
             fill_sheet(sheet, case, formula, edits)
             locations.append((sheet.title, case.target))
-    with tempfile.TemporaryDirectory() as tmp:
+    with temporary_workdir("task-preparation") as tmp:
         path = Path(tmp) / "calibration.xlsx"
         book.save(path)
         results = iter(engine.calculate(path, locations))

@@ -7,6 +7,7 @@
 !scoped_repair.py
 !uploads.py
 !workbooks.py
+!libreoffice_bridge.py
 !templates/
 !templates/index.html
 !static/

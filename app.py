@@ -10,7 +10,6 @@ from pathlib import Path
 import re
 import secrets
 import sqlite3
-import tempfile
 
 from flask import Flask, Response, flash, redirect, render_template, request, send_file, session, url_for
 from openpyxl import Workbook, load_workbook
@@ -20,7 +19,7 @@ from werkzeug.utils import secure_filename
 from repair import ChatAPI, ModelError, Request, project_key
 from scoped_repair import ScopedRepairSession
 from uploads import MAX_COLUMNS, MAX_ROWS, MAX_UPLOAD, UploadError, validate_workbook
-from workbooks import calculation_engine
+from workbooks import PROJECT_ROOT, calculation_engine, temporary_workdir
 
 
 DEMOS = {
@@ -112,9 +111,7 @@ def repair_workbook(data, sheet, cell, question, related, history, allow_write, 
     col, row = coordinate_from_string(cell)
     if column_index_from_string(col) > MAX_COLUMNS or row > MAX_ROWS:
         raise UploadError("Choose a formula cell within the uploaded sheet.")
-    temp_root = Path(os.getenv("SHEETMEDIC_SCRATCH_PATH", ".scratch/calculation"))
-    temp_root.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=temp_root) as folder:
+    with temporary_workdir("calculation") as folder:
         scratch = Path(folder)
         source, result_file = scratch / "input.xlsx", scratch / "output.xlsx"
         source.write_bytes(data)
@@ -158,7 +155,7 @@ def create_app(settings=None):
         MAX_CONTENT_LENGTH=MAX_UPLOAD + 64 * 1024,
         SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.getenv("SHEETMEDIC_SECURE_COOKIE") == "1",
-        STATE_PATH=os.getenv("SHEETMEDIC_STATE_PATH", ".scratch/app/state.sqlite3"),
+        STATE_PATH=os.getenv("SHEETMEDIC_STATE_PATH", str(PROJECT_ROOT / ".scratch/app/state.sqlite3")),
         ACCESS_CODE=os.getenv("SHEETMEDIC_ACCESS_CODE"),
         ENGINE=os.getenv("SHEETMEDIC_ENGINE", "excel" if os.name == "nt" else "libreoffice"),
         SOFFICE=os.getenv("SHEETMEDIC_SOFFICE", "soffice"),

@@ -1,9 +1,11 @@
 """Workbook operations shared by task preparation, model tools and grading."""
 
 from contextlib import contextmanager
+from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 import math
+import os
 import shutil
 import subprocess
 import tempfile
@@ -12,6 +14,23 @@ from openpyxl import load_workbook
 from openpyxl.formula import Tokenizer
 from openpyxl.formula.tokenizer import TokenizerError
 from openpyxl.utils.cell import range_boundaries
+
+from libreoffice_bridge import LibreOfficeBridge, child_environment
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+
+
+def project_scratch(*parts):
+    """Keep temporary paths project-local even when invoked from another directory."""
+    configured = Path(os.getenv("SHEETMEDIC_SCRATCH_PATH") or PROJECT_ROOT / ".scratch").expanduser()
+    directory = (PROJECT_ROOT / configured).joinpath(*parts)
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory
+
+
+def temporary_workdir(kind):
+    return tempfile.TemporaryDirectory(dir=project_scratch(kind), prefix="sheetmedic-")
 
 
 FUNCTIONS = set("""
@@ -168,25 +187,45 @@ class LibreOffice:
         self.executable = executable
 
     def __enter__(self):
-        self.version = subprocess.check_output(
-            [self.executable, "--version"], text=True, timeout=20
-        ).strip()
+        self.bridge = None
+        self.stack = ExitStack()
+        program = Path(self.executable).parent
+        try:
+            if (program / "python.exe").is_file() and (program / "uno.py").is_file():
+                root = Path(self.stack.enter_context(temporary_workdir("libreoffice-session")))
+                self.bridge = self.stack.enter_context(LibreOfficeBridge(self.executable, root))
+                self.version = f"{self.bridge.version} (persistent UNO)"
+            else:
+                with temporary_workdir("libreoffice-version") as directory:
+                    root = Path(directory)
+                    self.version = subprocess.check_output(
+                        [self.executable, f"-env:UserInstallation={(root / 'profile').as_uri()}", "--version"],
+                        text=True, timeout=20, env=child_environment(root),
+                    ).strip()
+        except Exception:
+            self.stack.close()
+            raise
         return self
 
     def __exit__(self, *_):
-        pass
+        self.stack.close()
 
     def calculate(self, path, locations, *, save=False):
-        with tempfile.TemporaryDirectory() as directory:
+        with temporary_workdir("libreoffice") as directory:
             root = Path(directory)
             output = root / "out"
             output.mkdir()
+            converted = output / path.name
+            if self.bridge is not None:
+                results = self.bridge.calculate(path, locations, converted if save else None)
+                if save:
+                    shutil.copyfile(converted, path)
+                return [CellResult(**item) for item in results]
             process = subprocess.run(
                 [self.executable, f"-env:UserInstallation={(root / 'profile').as_uri()}",
                  "--headless", "--convert-to", "xlsx", "--outdir", str(output), str(path.resolve())],
-                capture_output=True, text=True, timeout=45, check=False,
+                capture_output=True, text=True, timeout=45, check=False, env=child_environment(root),
             )
-            converted = output / path.name
             if process.returncode or not converted.is_file():
                 raise RuntimeError(f"LibreOffice recalculation failed: {process.stderr.strip()}")
             book = load_workbook(converted, data_only=True)
