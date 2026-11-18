@@ -35,3 +35,7 @@ Freeze the compatible set, runtime implementation, model configuration and commo
 - Source/code/engine fingerprints, all saved model records and output workbooks on H, reproducible report generation, and staged Git pushes.
 
 Historical Week 6 submission files remain unchanged. The authored challenge report is outside this official benchmark and cannot be pooled into its scores.
+
+## Authorized scope checkpoints
+
+The seed phase completed 57 executable cases per method, with two exclusions per method recorded, and the full synthetic model phase was paused at the user's request. A subsequent request authorized only 200 synthetic cases, prioritizing official difficulty labels. The selection was frozen before synthetic model calls: all 200 are medium according to difficulty_level_human; no hard labels exist in the released file, and difficulty_level_LLM is uniformly easy. Structural complexity of the faulty formula breaks same-label ties. The exact list and provenance are in evidence/official_synthetic200_selection.json. Each method evaluates these same 200 cases once, using the seed phase's runtime and grader. The remaining 383 executable synthetic cases stay paused, and seed results are preserved.

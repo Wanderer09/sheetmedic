@@ -68,7 +68,8 @@ def results_report(run_dir,audit,meta,*,seed_only=False):
     rows={m:read_runs(run_dir,[r["id"] for r in audit],m,"main") for m in METHODS}
     ids={r["id"]:r for r in audit};details=[];api_status=Counter();model_names=Counter();incomplete=[]
     lines=["# 官方 FoRepBench：GPT-6.1 Sol 三方案评测"+("（种子集）" if seed_only else ""), "",
-           ("本报告只包含官方 59 条种子样本。合成集只完成兼容性检查，模型评测按用户要求暂停。" if seed_only
+           (("本报告保留官方 59 条种子样本阶段的固定结果。后续另测的合成 200 题见 [独立报告](OFFICIAL_SYNTHETIC200_RESULTS.md)，种子结果未重跑或混合计分。"
+             if (run_dir/"synthetic200_completion.json").exists() else "本报告只包含官方 59 条种子样本。合成集只完成兼容性检查，模型评测按用户要求暂停。") if seed_only
             else "此次只使用官方原始数据，种子集与合成集分别统计。")+
            "模型为 GPT-6.1 Sol，Responses API、medium reasoning，每次响应上限 1,400 token。baseline 每题一次请求，"
            "ReAct 和计划式每题最多 10 次请求、120 秒，计划阶段计入预算；并发为 6。", "",
@@ -145,7 +146,7 @@ def results_report(run_dir,audit,meta,*,seed_only=False):
     if seed_only:
         lines += ["", "收窄运行范围时种子集 plan 尚有两条未完成，已在同一固定实现下仅补齐这两条，已完成结果没有重跑。"
                   "表中耗时和 token 仅统计留存的完整运行；被中断尝试的未知用量没有计入，不能当作全部 API 账单。"
-                  "合成集没有调用模型。所有响应状态、失败原因和逐题对应见 [种子结果审计](evidence/official_seed_results_audit.json)。"]
+                  "种子阶段结束时合成集尚未调用模型。所有响应状态、失败原因和逐题对应见 [种子结果审计](evidence/official_seed_results_audit.json)。"]
     else:
         lines += ["",f"批处理墙钟时间为 {completion['elapsed_s']:.1f} 秒。见 [结果审计](evidence/official_results_audit.json)。"]
     lines += ["", "完整模型轨迹和工作簿位于本地 runs/official-gpt61sol。"]
