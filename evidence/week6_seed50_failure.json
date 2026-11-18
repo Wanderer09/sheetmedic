@@ -1,0 +1,97 @@
+{
+  "task_id": "official_seed_020",
+  "method": "react",
+  "phase": "main",
+  "decision": {
+    "status": "repair",
+    "formula": "=MID(A3,IFERROR(FIND(\"-\",A3,FIND(\"-\",A3)+1),FIND(\"-\",A3))+1,LEN(A3))",
+    "reason": "Shortens C4’s working logic: returns everything after the second hyphen when present, otherwise after the first. Preserves spaces. Verified with A3 and a two-hyphen test; the current result is \" text is here 157FS\"."
+  },
+  "checks": [
+    {
+      "input": "visible",
+      "expected": "157FS",
+      "value": " text is here 157FS",
+      "error": null
+    }
+  ],
+  "grade_reason": "visible returned ' text is here 157FS', expected '157FS'.",
+  "tool_calls": [
+    {
+      "kind": "tool",
+      "turn": 1,
+      "name": "read_range",
+      "arguments": {
+        "sheet": "Sheet1",
+        "range": "A1:C5"
+      },
+      "result": {
+        "sheet": "Sheet1",
+        "range": "A1:C5",
+        "rows": [
+          {
+            "A1": "3562 - 157FS",
+            "B1": "=IFERROR(MID(A1,1,4),\"\")",
+            "C1": "=MID(A1,FIND(\"-\",A1)+1,(LEN(A1)-FIND(\"-\",A1)+1))"
+          },
+          {
+            "A2": "3562 - text is here -157FS",
+            "B2": "=IFERROR(MID(A2,1,4),\"\")",
+            "C2": "=MID(A2,FIND(\"-\",A2)+1,(LEN(A2)-FIND(\"-\",A2)+1))"
+          },
+          {
+            "A3": "2175 - text is here 157FS",
+            "B3": "=IFERROR(MID(A3,1,4),\"\")",
+            "C3": "=MID(A3,FIND(CHAR(1),SUBSTITUTE(A3,\"-\",CHAR(1),2))+1,LEN(A3)-FIND(CHAR(1),SUBSTITUTE(A3,\"-\",CHAR(1),2))+1)"
+          },
+          {
+            "A4": "2176 - text is here - 157FS",
+            "B4": "=IFERROR(MID(A4,1,4),\"\")",
+            "C4": "=IFERROR(MID(A4,FIND(CHAR(1),SUBSTITUTE(A4,\"-\",CHAR(1),2))+1,LEN(A4)-FIND(CHAR(1),SUBSTITUTE(A4,\"-\",CHAR(1),2))+1),MID(A4,FIND(\"-\",A4)+1,(LEN(A4)-FIND(\"-\",A4)+1)))"
+          },
+          {
+            "B5": "=IFERROR(MID(A5,1,4),\"\")",
+            "C5": "=IFERROR(MID(A5,FIND(CHAR(1),SUBSTITUTE(A5,\"-\",CHAR(1),2))+1,LEN(A5)-FIND(CHAR(1),SUBSTITUTE(A5,\"-\",CHAR(1),2))+1),MID(A5,FIND(\"-\",A5)+1,(LEN(A5)-FIND(\"-\",A5)+1)))"
+          }
+        ]
+      },
+      "latency_s": 0.0
+    },
+    {
+      "kind": "tool",
+      "turn": 2,
+      "name": "try_formula",
+      "arguments": {
+        "formula": "=MID(A3,IFERROR(FIND(\"-\",A3,FIND(\"-\",A3)+1),FIND(\"-\",A3))+1,LEN(A3))"
+      },
+      "result": {
+        "value": " text is here 157FS",
+        "error": null
+      },
+      "latency_s": 0.078
+    },
+    {
+      "kind": "tool",
+      "turn": 3,
+      "name": "probe_formula",
+      "arguments": {
+        "formula": "=MID(A3,IFERROR(FIND(\"-\",A3,FIND(\"-\",A3)+1),FIND(\"-\",A3))+1,LEN(A3))",
+        "edits": [
+          {
+            "sheet": "Sheet1",
+            "cell": "A3",
+            "value": "2176 - text is here - 157FS"
+          }
+        ],
+        "expected": " 157FS"
+      },
+      "result": {
+        "value": " 157FS",
+        "error": null,
+        "expected_by_model": " 157FS",
+        "matches_model_expectation": true
+      },
+      "latency_s": 0.047
+    }
+  ]
+}

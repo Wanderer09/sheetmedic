@@ -1,0 +1,15 @@
+{
+  "archive": "../SheetMedic_Week6_Seed50_Submission.zip",
+  "archive_bytes": 2431110,
+  "archive_sha256": "a33bdc8d4bbfdc358d676e90daae4099d7e173cb6e419536c9f03e5977a429cb",
+  "files_in_archive": 679,
+  "input_workbooks": 50,
+  "output_workbooks": 299,
+  "saved_run_records": 300,
+  "required_records": 250,
+  "extra_plan_records": 50,
+  "exported_report_reproduced_identically": true,
+  "exported_runtime_fingerprint_matches": true,
+  "zip_hash_manifest_verified": true,
+  "credential_filename_and_token_scan_passed": true
+}

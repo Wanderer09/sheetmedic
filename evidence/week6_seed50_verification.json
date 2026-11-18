@@ -1,0 +1,60 @@
+{
+  "verified": true,
+  "source_official_input_fingerprints_unchanged": true,
+  "source_runtime_unchanged": true,
+  "course_driver_unchanged": true,
+  "task_and_provenance_hashes_match": true,
+  "task_count": 50,
+  "unchanged_input_workbooks": 48,
+  "adapted_input_changes": {
+    "official_seed_001": [
+      [
+        "Sheet1",
+        "B10"
+      ],
+      [
+        "Sheet1",
+        "B2"
+      ],
+      [
+        "Sheet1",
+        "B3"
+      ],
+      [
+        "Sheet1",
+        "B4"
+      ],
+      [
+        "Sheet1",
+        "B5"
+      ],
+      [
+        "Sheet1",
+        "B6"
+      ],
+      [
+        "Sheet1",
+        "B7"
+      ],
+      [
+        "Sheet1",
+        "B8"
+      ],
+      [
+        "Sheet1",
+        "B9"
+      ]
+    ],
+    "official_seed_002": [
+      [
+        "Sheet1",
+        "E2"
+      ]
+    ]
+  },
+  "reused_main_records_identical": 144,
+  "fresh_model_task_runs": 156,
+  "records_verified": 300,
+  "unique_model_response_ids": 1015,
+  "unanswerable_rubric_passes": 12
+}

@@ -1,0 +1,53 @@
+{
+  "task_count": 50,
+  "required_records": 250,
+  "total_records": 300,
+  "task_categories": {
+    "unanswerable": 2,
+    "regular": 45,
+    "edge": 3
+  },
+  "main_results": {
+    "react": [
+      "31/50 (62.0%)",
+      "3.68",
+      "9.56",
+      "14.86",
+      "9,644.0 (50/50 with usage)"
+    ],
+    "baseline": [
+      "29/50 (58.0%)",
+      "1.00",
+      "4.12",
+      "8.06",
+      "1,597.6 (50/50 with usage)"
+    ],
+    "plan": [
+      "30/50 (60.0%)",
+      "4.82",
+      "17.07",
+      "28.31",
+      "12,023.0 (50/50 with usage)"
+    ]
+  },
+  "repeat_passed": [
+    28,
+    30,
+    29
+  ],
+  "pass_at_3": 30,
+  "pass_all_3": 28,
+  "flips": {
+    "official_seed_014": "FPP",
+    "official_seed_034": "FPF"
+  },
+  "response_statuses": {
+    "completed": 1015
+  },
+  "actual_models": {
+    "gpt-6.1-sol": 1015
+  },
+  "new_model_task_runs": 156,
+  "reused_main_records": 144,
+  "selection_disclosure": "post hoc outcome-selected subset; two explicit course adaptations; fresh repeats do not remove selection bias"
+}
