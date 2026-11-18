@@ -59,13 +59,17 @@ def compatibility_report(audit,meta):
     (ROOT/"OFFICIAL_COMPATIBILITY.md").write_text("\n".join(lines)+"\n",encoding="utf-8",newline="\n")
 
 
-def results_report(run_dir,audit,meta):
+def results_report(run_dir,audit,meta,*,seed_only=False):
     config=json.loads((run_dir/"manifest.json").read_text(encoding="utf-8"))
-    completion=json.loads((run_dir/"completion.json").read_text(encoding="utf-8"))
-    if not completion["complete"] or completion["record_count"]!=3*len(audit):raise ValueError("The full official run is incomplete")
-    rows={m:read_runs(run_dir,config["task_ids"],m,"main") for m in METHODS}
-    ids={r["id"]:r for r in audit};details=[];api_status=Counter();model_names=Counter()
-    lines=["# 官方 FoRepBench：GPT-6.1 Sol 三方案评测", "", "此次只使用官方原始数据，种子集与合成集分别统计。"
+    selected={"seed":SOURCES["seed"]} if seed_only else SOURCES
+    audit=[r for r in audit if r["cohort"] in selected]
+    completion=json.loads((run_dir/("seed_completion.json" if seed_only else "completion.json")).read_text(encoding="utf-8"))
+    if not completion["complete"] or completion["record_count"]!=3*len(audit):raise ValueError("The selected official run is incomplete")
+    rows={m:read_runs(run_dir,[r["id"] for r in audit],m,"main") for m in METHODS}
+    ids={r["id"]:r for r in audit};details=[];api_status=Counter();model_names=Counter();incomplete=[]
+    lines=["# 官方 FoRepBench：GPT-6.1 Sol 三方案评测"+("（种子集）" if seed_only else ""), "",
+           ("本报告只包含官方 59 条种子样本。合成集只完成兼容性检查，模型评测按用户要求暂停。" if seed_only
+            else "此次只使用官方原始数据，种子集与合成集分别统计。")+
            "模型为 GPT-6.1 Sol，Responses API、medium reasoning，每次响应上限 1,400 token。baseline 每题一次请求，"
            "ReAct 和计划式每题最多 10 次请求、120 秒，计划阶段计入预算；并发为 6。", "",
            "使用同一个执行评分器，对照官方参考公式在原始工作簿上的结果。数值容差保持 rel=1e-9、abs=1e-10，"
@@ -77,15 +81,26 @@ def results_report(run_dir,audit,meta):
            "每种方法仍保存 not_evaluated 记录及原因。它们没有从兼容性报告中删除。", "",
            "| 集合 | 官方总数 | 可评测数 | 方法 | 通过数 | 可评测准确率 | 通过数 / 官方总数 | 精确结果相等数 |",
            "| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |"]
-    for cohort,(filename,total) in SOURCES.items():
+    for cohort,(filename,total) in selected.items():
         for method,label in zip(METHODS,LABELS):
             group=[r for r in rows[method] if r["cohort"]==cohort and r["evaluated"]]
             passed=sum(r["passed"] for r in group);exact=sum(r["exact_match"] for r in group)
             lines.append(f"| {cohort} | {total} | {len(group)} | {label} | {passed} | {passed/len(group):.1%} | {passed}/{total}（{passed/total:.1%}） | {exact} |")
+    lines += ["", "## 最终输出状态", "", "可用公式指系统接受并保存的最终公式；不是论文 Calc.ts 编译器的 Syntax Validity。"
+              "可执行指该最终公式在原始工作簿上没有返回运行错误，结果仍可能与参考不符。", "",
+              "| 集合 | 方法 | 最终提供可用公式 | 最终公式可执行 | 请求补充信息 | 未解决/无效/错误 |",
+              "| --- | --- | ---: | ---: | ---: | ---: |"]
+    for cohort in selected:
+        for method,label in zip(METHODS,LABELS):
+            group=[r for r in rows[method] if r["cohort"]==cohort and r["evaluated"]]
+            usable=sum(r["decision"]["status"]=="repair" for r in group)
+            executable=sum(r["decision"]["status"]=="repair" and any(c["input"]=="visible" and not c.get("error") for c in r["checks"]) for r in group)
+            needs=sum(r["decision"]["status"]=="needs_info" for r in group)
+            lines.append(f"| {cohort} | {label} | {usable} | {executable} | {needs} | {len(group)-usable-needs} |")
     lines += ["", "## 运行代价", "", "未执行的兼容性失败不作为零耗时混入均值；模型/预算失败保留在已执行样本中。"
               "延迟包含模型、读取和公式试算，不含独立离线评分；p95 使用 nearest-rank。", "",
               "| 集合 | 方法 | 平均轮数 | 平均延迟 / 秒 | p95 / 秒 | 平均 token |", "| --- | --- | ---: | ---: | ---: | ---: |"]
-    for cohort in SOURCES:
+    for cohort in selected:
         for method,label in zip(METHODS,LABELS):
             group=[r for r in rows[method] if r["cohort"]==cohort and r["evaluated"]]
             metrics=summary(group)
@@ -93,7 +108,7 @@ def results_report(run_dir,audit,meta):
     lines += ["", "## 与 baseline 的逐题对应", "", "| 集合 | Agent | 双方通过 | 仅 Agent 通过 | 仅 baseline 通过 | 双方失败 |",
               "| --- | --- | ---: | ---: | ---: | ---: |"]
     paired={}
-    for cohort in SOURCES:
+    for cohort in selected:
         base={r["id"]:r for r in rows["baseline"] if r["cohort"]==cohort and r["evaluated"]}
         for method,label in zip(METHODS[1:],LABELS[1:]):
             counts={k:[] for k in ("both_pass","agent_only","baseline_only","both_fail")}
@@ -109,22 +124,39 @@ def results_report(run_dir,audit,meta):
             for e in r["trace"]:
                 if e["kind"]=="model":
                     api=e.get("api") or {};api_status[api.get("status","no_response")]+=1;model_names[api.get("model","no_response")]+=1
+                    if api.get("status")=="incomplete":incomplete.append({"id":r["id"],"method":method,"turn":e.get("turn"),"details":api.get("incomplete_details")})
             details.append({k:r.get(k) for k in ("id","cohort","source_index","method","evaluated","passed","exact_match","grade_reason","decision","turns","latency_s","input_tokens","output_tokens","transport_errors")})
+    lines += ["",f"留存记录共含 {sum(api_status.values())} 次模型响应，状态为 {dict(api_status)}。"
+              "未完成响应保留在相应任务轨迹中，不从分母删除。"]
+    if incomplete:
+        lines += ["", "未完成响应明细："+"；".join(f"{r['method']} / {r['id']} / 第 {r['turn']} 轮：{r['details']}" for r in incomplete)+"。"]
+    lines += ["", "## 官方缓存一致性分层", "", "种子集有些缓存输出与原参考公式在本引擎上的计算不同，"
+              "下面按兼容性检查时已确定的标记分层；不据此删除或改判主表样本。", "",
+              "| 分层 | 题数 | 单次 baseline 通过 | ReAct 通过 | plan 通过 |", "| --- | ---: | ---: | ---: | ---: |"]
+    for state,label in ((True,"种子：官方缓存与当前参考执行一致"),(False,"种子：官方缓存与当前参考执行不同"),(None,"种子：无可比较的官方缓存")):
+        group_ids={r["id"] for r in audit if r["cohort"]=="seed" and r["runnable"] and r.get("cached_reference_agrees") is state}
+        counts=[sum(r["passed"] for r in rows[m] if r["id"] in group_ids) for m in METHODS]
+        lines.append(f"| {label} | {len(group_ids)} | {' | '.join(map(str,counts))} |")
     lines += ["", "## 解释边界", "",
               "这是在 LibreOffice 上移植的执行评测，不是论文原始 Calc.ts 运行。数组执行、目标位置推断和缓存差异均已记录。"
               "每题每方案只运行一次，没有把这些结果当作 pass@3 或稳定性实验，也没有与自编 205 题或挑战题混合计分。"
               "保留所有质量失败和 API 错误，没有复跑后挑选更好答案。", "",
-              f"共保存 {completion['record_count']} 条方法记录，其中实际执行 {completion['evaluated_count']} 条，"
-              f"本次批处理墙钟时间为 {completion['elapsed_s']:.1f} 秒。所有响应状态、失败原因和逐题对应见 "
-              "[结果审计](evidence/official_results_audit.json)。完整模型轨迹和工作簿位于本地 runs/official-gpt61sol。"]
-    (ROOT/"OFFICIAL_RESULTS.md").write_text("\n".join(lines)+"\n",encoding="utf-8",newline="\n")
-    write_json(ROOT/"evidence/official_results_audit.json",{"config":config,"completion":completion,"response_statuses":dict(api_status),
-               "actual_models":dict(model_names),"paired":paired,"records":details})
+              f"共保存 {completion['record_count']} 条方法记录，其中实际执行 {3*sum(r['runnable'] for r in audit)} 条。"]
+    if seed_only:
+        lines += ["", "收窄运行范围时种子集 plan 尚有两条未完成，已在同一固定实现下仅补齐这两条，已完成结果没有重跑。"
+                  "表中耗时和 token 仅统计留存的完整运行；被中断尝试的未知用量没有计入，不能当作全部 API 账单。"
+                  "合成集没有调用模型。所有响应状态、失败原因和逐题对应见 [种子结果审计](evidence/official_seed_results_audit.json)。"]
+    else:
+        lines += ["",f"批处理墙钟时间为 {completion['elapsed_s']:.1f} 秒。见 [结果审计](evidence/official_results_audit.json)。"]
+    lines += ["", "完整模型轨迹和工作簿位于本地 runs/official-gpt61sol。"]
+    (ROOT/("OFFICIAL_SEED_RESULTS.md" if seed_only else "OFFICIAL_RESULTS.md")).write_text("\n".join(lines)+"\n",encoding="utf-8",newline="\n")
+    write_json(ROOT/("evidence/official_seed_results_audit.json" if seed_only else "evidence/official_results_audit.json"),{"config":config,"completion":completion,"response_statuses":dict(api_status),
+               "actual_models":dict(model_names),"incomplete_responses":incomplete,"paired":paired,"records":details})
 
 
 if __name__=="__main__":
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--run",type=Path)
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--run",type=Path);parser.add_argument("--seed-only",action="store_true")
     args=parser.parse_args();audit,tasks=read_inputs()
     meta=json.loads((ROOT/"evidence/official_compatibility_summary.json").read_text(encoding="utf-8"))
     compatibility_report(audit,meta)
-    if args.run:results_report(args.run,audit,meta)
+    if args.run:results_report(args.run,audit,meta,seed_only=args.seed_only)
