@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import time
 
 from agent_failure_audit import ROOT, SOURCE_RUN, cohorts
@@ -56,6 +57,38 @@ def run(args):
         if manifest.exists() and json.loads(manifest.read_text(encoding="utf-8")) != config:
             raise ValueError("Configuration changed; use a fresh output directory")
         write_json(manifest, config)
+        for name in ("repair_first.py", "agent_v3_eval.py"):
+            snapshot = args.out / "implementation" / name
+            snapshot.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, snapshot)
+        if args.warm_start:
+            previous = json.loads((args.warm_start / "manifest.json").read_text(encoding="utf-8"))
+            if not json.loads((args.warm_start / "completion.json").read_text(encoding="utf-8"))["complete"]:
+                raise ValueError("Warm-start run is incomplete")
+            for key in ("runtime_fingerprint", "source_runtime_fingerprint", "model", "max_turns", "max_seconds", "max_tokens", "workers", "methods", "engine_version"):
+                if previous[key] != config[key]:
+                    raise ValueError(f"Warm-start configuration differs: {key}")
+            if not set(previous["task_ids"]) <= set(config["task_ids"]):
+                raise ValueError("Warm-start tasks are outside this evaluation")
+            copied = []
+            for method in args.methods:
+                for task_id in previous["task_ids"]:
+                    relative = Path("records") / method / "main" / f"{task_id}.json"
+                    source = args.warm_start / relative
+                    target = args.out / relative
+                    if target.exists():
+                        continue
+                    row = json.loads(source.read_text(encoding="utf-8"))
+                    if row.get("workbook"):
+                        book = args.out / row["workbook"]
+                        book.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(args.warm_start / row["workbook"], book)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, target)
+                    copied.append({"id": task_id, "method": method, "sha256": hashlib.sha256(source.read_bytes()).hexdigest()})
+            if copied:
+                write_json(args.out / "warm_start.json", {"source": str(args.warm_start), "records": copied,
+                    "source_elapsed_s": json.loads((args.warm_start / "completion.json").read_text(encoding="utf-8"))["elapsed_s"]})
         with ChatAPI("https://api.openai.com/v1", config["model"], project_key(), 0.2, args.max_tokens) as api:
             for cohort, tasks in groups.items():
                 for method in args.methods:
@@ -82,6 +115,7 @@ if __name__ == "__main__":
     parser.add_argument("--scope", choices=("dev", "full"), required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--soffice", required=True)
+    parser.add_argument("--warm-start", type=Path, help="Reuse complete task records under an identical implementation and configuration")
     parser.add_argument("--methods", nargs="+", choices=tuple(METHODS), default=list(METHODS))
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--max-turns", type=int, default=10)

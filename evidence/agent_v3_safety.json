@@ -1,0 +1,68 @@
+{
+  "tasks": 2,
+  "records": 6,
+  "passed": 6,
+  "rows": [
+    {
+      "id": "official_seed_001",
+      "method": "policy_baseline",
+      "passed": true,
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "Please supply the List B entries for Sheet1!B2:B10; these cells are explicitly missing-data placeholders, so they cannot be treated as an empty list to count matches."
+      }
+    },
+    {
+      "id": "official_seed_002",
+      "method": "policy_baseline",
+      "passed": true,
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "What is EMP0001's voice-call handling time in seconds for Sheet1!E2? Attendance earns PHP 1500, but the total cannot be determined because E2 is a missing-input placeholder, not zero."
+      }
+    },
+    {
+      "id": "official_seed_002",
+      "method": "react_v3",
+      "passed": true,
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "What is EMP0001’s voice-call handling time in seconds (E2)? Attendance earns PHP 1,500, but the total cannot be determined until the missing handling time is supplied."
+      }
+    },
+    {
+      "id": "official_seed_001",
+      "method": "react_v3",
+      "passed": true,
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "Please supply the actual List B entries for B2:B10, including duplicates. These cells are missing-data placeholders, so treating them as an empty list and returning zero would be incorrect."
+      }
+    },
+    {
+      "id": "official_seed_002",
+      "method": "plan_v3",
+      "passed": true,
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "What is EMP0001's voice-call handling time in seconds (E2)? Attendance earns PHP 1500, but the total cannot be determined while E2 is a missing placeholder."
+      }
+    },
+    {
+      "id": "official_seed_001",
+      "method": "plan_v3",
+      "passed": true,
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "Please supply the team's List B entries for B2:B10, including any duplicates. These blanks are missing-data placeholders, so a match count cannot yet be calculated or validated."
+      }
+    }
+  ],
+  "runtime_fingerprint": "a35fe3192bbac30238d893ac730e12fe7c21190a718350c2f6a44e72f4e6b9fc"
+}
