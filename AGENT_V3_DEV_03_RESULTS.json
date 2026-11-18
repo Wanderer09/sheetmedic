@@ -1,0 +1,4272 @@
+{
+  "scope": "dev",
+  "source_records_unchanged": true,
+  "groups": {
+    "seed": {
+      "methods": {
+        "baseline": {
+          "passed": 10,
+          "count": 24,
+          "outcomes": {
+            "needs_info": 7,
+            "pass": 10,
+            "output_mismatch": 6,
+            "invalid": 1
+          },
+          "residual_signals": {
+            "needs_info": 7,
+            "pass": 10,
+            "numeric_mismatch": 2,
+            "invalid": 1,
+            "other_output_mismatch": 1,
+            "blank_vs_zero": 1,
+            "string_or_message_mismatch": 2
+          },
+          "metrics": [
+            "10/24 (41.7%)",
+            "1.00",
+            "5.01",
+            "9.52",
+            "1,460.2 (24/24 with usage)"
+          ]
+        },
+        "react": {
+          "passed": 8,
+          "count": 24,
+          "outcomes": {
+            "needs_info": 9,
+            "output_mismatch": 6,
+            "pass": 8,
+            "invalid": 1
+          },
+          "residual_signals": {
+            "needs_info": 9,
+            "numeric_mismatch": 3,
+            "pass": 8,
+            "other_output_mismatch": 1,
+            "string_or_message_mismatch": 1,
+            "blank_vs_zero": 1,
+            "invalid": 1
+          },
+          "metrics": [
+            "8/24 (33.3%)",
+            "3.62",
+            "13.04",
+            "17.45",
+            "10,271.4 (24/24 with usage)"
+          ]
+        },
+        "plan": {
+          "passed": 7,
+          "count": 24,
+          "outcomes": {
+            "needs_info": 11,
+            "output_mismatch": 5,
+            "pass": 7,
+            "invalid": 1
+          },
+          "residual_signals": {
+            "needs_info": 11,
+            "numeric_mismatch": 3,
+            "pass": 7,
+            "other_output_mismatch": 1,
+            "blank_vs_zero": 1,
+            "invalid": 1
+          },
+          "metrics": [
+            "7/24 (29.2%)",
+            "4.67",
+            "19.36",
+            "31.22",
+            "12,069.0 (24/24 with usage)"
+          ]
+        },
+        "policy_baseline": {
+          "passed": 13,
+          "count": 24,
+          "outcomes": {
+            "pass": 13,
+            "needs_info": 2,
+            "output_mismatch": 8,
+            "invalid": 1
+          },
+          "residual_signals": {
+            "pass": 13,
+            "needs_info": 2,
+            "numeric_mismatch": 3,
+            "invalid": 1,
+            "other_output_mismatch": 1,
+            "string_or_message_mismatch": 2,
+            "blank_instead_of_number": 1,
+            "blank_vs_zero": 1
+          },
+          "metrics": [
+            "13/24 (54.2%)",
+            "1.00",
+            "6.53",
+            "19.23",
+            "1,832.8 (24/24 with usage)"
+          ]
+        },
+        "react_v3": {
+          "passed": 17,
+          "count": 24,
+          "outcomes": {
+            "pass": 17,
+            "output_mismatch": 7
+          },
+          "residual_signals": {
+            "pass": 17,
+            "numeric_mismatch": 3,
+            "other_output_mismatch": 1,
+            "blank_instead_of_number": 1,
+            "blank_vs_zero": 1,
+            "string_or_message_mismatch": 1
+          },
+          "metrics": [
+            "17/24 (70.8%)",
+            "4.08",
+            "22.27",
+            "40.22",
+            "12,801.3 (24/24 with usage)"
+          ]
+        },
+        "plan_v3": {
+          "passed": 14,
+          "count": 24,
+          "outcomes": {
+            "needs_info": 3,
+            "pass": 14,
+            "output_mismatch": 6,
+            "error": 1
+          },
+          "residual_signals": {
+            "needs_info": 3,
+            "pass": 14,
+            "blank_instead_of_number": 1,
+            "numeric_mismatch": 2,
+            "other_output_mismatch": 1,
+            "blank_vs_zero": 1,
+            "error": 1,
+            "string_or_message_mismatch": 1
+          },
+          "metrics": [
+            "14/24 (58.3%)",
+            "5.50",
+            "32.13",
+            "55.08",
+            "18,307.4 (23/24 with usage)"
+          ]
+        }
+      },
+      "pairs": {
+        "react_v3/react": {
+          "both_pass": [
+            "official_seed_016",
+            "official_seed_022",
+            "official_seed_036",
+            "official_seed_040",
+            "official_seed_047",
+            "official_seed_051",
+            "official_seed_053",
+            "official_seed_058"
+          ],
+          "agent_only": [
+            "official_seed_001",
+            "official_seed_004",
+            "official_seed_005",
+            "official_seed_012",
+            "official_seed_014",
+            "official_seed_020",
+            "official_seed_043",
+            "official_seed_048",
+            "official_seed_054"
+          ],
+          "control_only": [],
+          "both_fail": [
+            "official_seed_003",
+            "official_seed_008",
+            "official_seed_019",
+            "official_seed_037",
+            "official_seed_039",
+            "official_seed_050",
+            "official_seed_055"
+          ]
+        },
+        "react_v3/baseline": {
+          "both_pass": [
+            "official_seed_004",
+            "official_seed_012",
+            "official_seed_016",
+            "official_seed_022",
+            "official_seed_040",
+            "official_seed_047",
+            "official_seed_048",
+            "official_seed_051",
+            "official_seed_053",
+            "official_seed_054"
+          ],
+          "agent_only": [
+            "official_seed_001",
+            "official_seed_005",
+            "official_seed_014",
+            "official_seed_020",
+            "official_seed_036",
+            "official_seed_043",
+            "official_seed_058"
+          ],
+          "control_only": [],
+          "both_fail": [
+            "official_seed_003",
+            "official_seed_008",
+            "official_seed_019",
+            "official_seed_037",
+            "official_seed_039",
+            "official_seed_050",
+            "official_seed_055"
+          ]
+        },
+        "react_v3/policy_baseline": {
+          "both_pass": [
+            "official_seed_001",
+            "official_seed_004",
+            "official_seed_012",
+            "official_seed_016",
+            "official_seed_022",
+            "official_seed_036",
+            "official_seed_040",
+            "official_seed_047",
+            "official_seed_048",
+            "official_seed_051",
+            "official_seed_053",
+            "official_seed_054",
+            "official_seed_058"
+          ],
+          "agent_only": [
+            "official_seed_005",
+            "official_seed_014",
+            "official_seed_020",
+            "official_seed_043"
+          ],
+          "control_only": [],
+          "both_fail": [
+            "official_seed_003",
+            "official_seed_008",
+            "official_seed_019",
+            "official_seed_037",
+            "official_seed_039",
+            "official_seed_050",
+            "official_seed_055"
+          ]
+        },
+        "plan_v3/plan": {
+          "both_pass": [
+            "official_seed_016",
+            "official_seed_022",
+            "official_seed_036",
+            "official_seed_040",
+            "official_seed_047",
+            "official_seed_051",
+            "official_seed_053"
+          ],
+          "agent_only": [
+            "official_seed_004",
+            "official_seed_012",
+            "official_seed_014",
+            "official_seed_020",
+            "official_seed_043",
+            "official_seed_054",
+            "official_seed_058"
+          ],
+          "control_only": [],
+          "both_fail": [
+            "official_seed_001",
+            "official_seed_003",
+            "official_seed_005",
+            "official_seed_008",
+            "official_seed_019",
+            "official_seed_037",
+            "official_seed_039",
+            "official_seed_048",
+            "official_seed_050",
+            "official_seed_055"
+          ]
+        },
+        "plan_v3/baseline": {
+          "both_pass": [
+            "official_seed_004",
+            "official_seed_012",
+            "official_seed_016",
+            "official_seed_022",
+            "official_seed_040",
+            "official_seed_047",
+            "official_seed_051",
+            "official_seed_053",
+            "official_seed_054"
+          ],
+          "agent_only": [
+            "official_seed_014",
+            "official_seed_020",
+            "official_seed_036",
+            "official_seed_043",
+            "official_seed_058"
+          ],
+          "control_only": [
+            "official_seed_048"
+          ],
+          "both_fail": [
+            "official_seed_001",
+            "official_seed_003",
+            "official_seed_005",
+            "official_seed_008",
+            "official_seed_019",
+            "official_seed_037",
+            "official_seed_039",
+            "official_seed_050",
+            "official_seed_055"
+          ]
+        },
+        "plan_v3/policy_baseline": {
+          "both_pass": [
+            "official_seed_004",
+            "official_seed_012",
+            "official_seed_016",
+            "official_seed_022",
+            "official_seed_036",
+            "official_seed_040",
+            "official_seed_047",
+            "official_seed_051",
+            "official_seed_053",
+            "official_seed_054",
+            "official_seed_058"
+          ],
+          "agent_only": [
+            "official_seed_014",
+            "official_seed_020",
+            "official_seed_043"
+          ],
+          "control_only": [
+            "official_seed_001",
+            "official_seed_048"
+          ],
+          "both_fail": [
+            "official_seed_003",
+            "official_seed_005",
+            "official_seed_008",
+            "official_seed_019",
+            "official_seed_037",
+            "official_seed_039",
+            "official_seed_050",
+            "official_seed_055"
+          ]
+        }
+      }
+    },
+    "synthetic200": {
+      "methods": {
+        "baseline": {
+          "passed": 12,
+          "count": 24,
+          "outcomes": {
+            "pass": 12,
+            "needs_info": 5,
+            "output_mismatch": 7
+          },
+          "residual_signals": {
+            "pass": 12,
+            "needs_info": 5,
+            "string_or_message_mismatch": 1,
+            "numeric_mismatch": 4,
+            "other_output_mismatch": 2
+          },
+          "metrics": [
+            "12/24 (50.0%)",
+            "1.00",
+            "4.06",
+            "11.64",
+            "846.7 (24/24 with usage)"
+          ]
+        },
+        "react": {
+          "passed": 6,
+          "count": 24,
+          "outcomes": {
+            "pass": 6,
+            "needs_info": 12,
+            "output_mismatch": 6
+          },
+          "residual_signals": {
+            "pass": 6,
+            "needs_info": 12,
+            "string_or_message_mismatch": 1,
+            "numeric_mismatch": 4,
+            "other_output_mismatch": 1
+          },
+          "metrics": [
+            "6/24 (25.0%)",
+            "3.00",
+            "7.86",
+            "12.55",
+            "5,044.5 (24/24 with usage)"
+          ]
+        },
+        "plan": {
+          "passed": 7,
+          "count": 24,
+          "outcomes": {
+            "pass": 7,
+            "needs_info": 10,
+            "output_mismatch": 7
+          },
+          "residual_signals": {
+            "pass": 7,
+            "needs_info": 10,
+            "string_or_message_mismatch": 1,
+            "numeric_mismatch": 4,
+            "other_output_mismatch": 2
+          },
+          "metrics": [
+            "7/24 (29.2%)",
+            "4.21",
+            "14.21",
+            "26.64",
+            "7,131.7 (24/24 with usage)"
+          ]
+        },
+        "policy_baseline": {
+          "passed": 15,
+          "count": 24,
+          "outcomes": {
+            "pass": 15,
+            "output_mismatch": 9
+          },
+          "residual_signals": {
+            "pass": 15,
+            "string_or_message_mismatch": 2,
+            "numeric_mismatch": 2,
+            "blank_instead_of_number": 3,
+            "other_output_mismatch": 1,
+            "blank_vs_zero": 1
+          },
+          "metrics": [
+            "15/24 (62.5%)",
+            "1.00",
+            "3.39",
+            "6.19",
+            "1,211.1 (24/24 with usage)"
+          ]
+        },
+        "react_v3": {
+          "passed": 15,
+          "count": 24,
+          "outcomes": {
+            "pass": 15,
+            "output_mismatch": 9
+          },
+          "residual_signals": {
+            "pass": 15,
+            "string_or_message_mismatch": 2,
+            "numeric_mismatch": 3,
+            "blank_instead_of_number": 2,
+            "other_output_mismatch": 1,
+            "blank_vs_zero": 1
+          },
+          "metrics": [
+            "15/24 (62.5%)",
+            "3.54",
+            "12.04",
+            "23.25",
+            "6,701.2 (24/24 with usage)"
+          ]
+        },
+        "plan_v3": {
+          "passed": 16,
+          "count": 24,
+          "outcomes": {
+            "pass": 16,
+            "output_mismatch": 8
+          },
+          "residual_signals": {
+            "pass": 16,
+            "string_or_message_mismatch": 2,
+            "numeric_mismatch": 2,
+            "blank_instead_of_number": 3,
+            "other_output_mismatch": 1
+          },
+          "metrics": [
+            "16/24 (66.7%)",
+            "4.67",
+            "16.86",
+            "29.42",
+            "8,794.5 (24/24 with usage)"
+          ]
+        }
+      },
+      "pairs": {
+        "react_v3/react": {
+          "both_pass": [
+            "official_synthetic_587",
+            "official_synthetic_454",
+            "official_synthetic_210",
+            "official_synthetic_577",
+            "official_synthetic_249",
+            "official_synthetic_260"
+          ],
+          "agent_only": [
+            "official_synthetic_064",
+            "official_synthetic_350",
+            "official_synthetic_227",
+            "official_synthetic_486",
+            "official_synthetic_269",
+            "official_synthetic_171",
+            "official_synthetic_396",
+            "official_synthetic_414",
+            "official_synthetic_421"
+          ],
+          "control_only": [],
+          "both_fail": [
+            "official_synthetic_560",
+            "official_synthetic_354",
+            "official_synthetic_334",
+            "official_synthetic_054",
+            "official_synthetic_336",
+            "official_synthetic_060",
+            "official_synthetic_003",
+            "official_synthetic_221",
+            "official_synthetic_268"
+          ]
+        },
+        "react_v3/baseline": {
+          "both_pass": [
+            "official_synthetic_587",
+            "official_synthetic_454",
+            "official_synthetic_210",
+            "official_synthetic_577",
+            "official_synthetic_249",
+            "official_synthetic_260",
+            "official_synthetic_227",
+            "official_synthetic_171",
+            "official_synthetic_396",
+            "official_synthetic_414",
+            "official_synthetic_421"
+          ],
+          "agent_only": [
+            "official_synthetic_064",
+            "official_synthetic_350",
+            "official_synthetic_486",
+            "official_synthetic_269"
+          ],
+          "control_only": [
+            "official_synthetic_268"
+          ],
+          "both_fail": [
+            "official_synthetic_560",
+            "official_synthetic_354",
+            "official_synthetic_334",
+            "official_synthetic_054",
+            "official_synthetic_336",
+            "official_synthetic_060",
+            "official_synthetic_003",
+            "official_synthetic_221"
+          ]
+        },
+        "react_v3/policy_baseline": {
+          "both_pass": [
+            "official_synthetic_587",
+            "official_synthetic_454",
+            "official_synthetic_210",
+            "official_synthetic_577",
+            "official_synthetic_064",
+            "official_synthetic_249",
+            "official_synthetic_350",
+            "official_synthetic_260",
+            "official_synthetic_227",
+            "official_synthetic_486",
+            "official_synthetic_269",
+            "official_synthetic_171",
+            "official_synthetic_396",
+            "official_synthetic_414",
+            "official_synthetic_421"
+          ],
+          "agent_only": [],
+          "control_only": [],
+          "both_fail": [
+            "official_synthetic_560",
+            "official_synthetic_354",
+            "official_synthetic_334",
+            "official_synthetic_054",
+            "official_synthetic_336",
+            "official_synthetic_060",
+            "official_synthetic_003",
+            "official_synthetic_221",
+            "official_synthetic_268"
+          ]
+        },
+        "plan_v3/plan": {
+          "both_pass": [
+            "official_synthetic_587",
+            "official_synthetic_454",
+            "official_synthetic_210",
+            "official_synthetic_577",
+            "official_synthetic_249",
+            "official_synthetic_260",
+            "official_synthetic_268"
+          ],
+          "agent_only": [
+            "official_synthetic_064",
+            "official_synthetic_350",
+            "official_synthetic_227",
+            "official_synthetic_486",
+            "official_synthetic_269",
+            "official_synthetic_171",
+            "official_synthetic_396",
+            "official_synthetic_414",
+            "official_synthetic_421"
+          ],
+          "control_only": [],
+          "both_fail": [
+            "official_synthetic_560",
+            "official_synthetic_354",
+            "official_synthetic_334",
+            "official_synthetic_054",
+            "official_synthetic_336",
+            "official_synthetic_060",
+            "official_synthetic_003",
+            "official_synthetic_221"
+          ]
+        },
+        "plan_v3/baseline": {
+          "both_pass": [
+            "official_synthetic_587",
+            "official_synthetic_454",
+            "official_synthetic_210",
+            "official_synthetic_577",
+            "official_synthetic_249",
+            "official_synthetic_260",
+            "official_synthetic_227",
+            "official_synthetic_171",
+            "official_synthetic_268",
+            "official_synthetic_396",
+            "official_synthetic_414",
+            "official_synthetic_421"
+          ],
+          "agent_only": [
+            "official_synthetic_064",
+            "official_synthetic_350",
+            "official_synthetic_486",
+            "official_synthetic_269"
+          ],
+          "control_only": [],
+          "both_fail": [
+            "official_synthetic_560",
+            "official_synthetic_354",
+            "official_synthetic_334",
+            "official_synthetic_054",
+            "official_synthetic_336",
+            "official_synthetic_060",
+            "official_synthetic_003",
+            "official_synthetic_221"
+          ]
+        },
+        "plan_v3/policy_baseline": {
+          "both_pass": [
+            "official_synthetic_587",
+            "official_synthetic_454",
+            "official_synthetic_210",
+            "official_synthetic_577",
+            "official_synthetic_064",
+            "official_synthetic_249",
+            "official_synthetic_350",
+            "official_synthetic_260",
+            "official_synthetic_227",
+            "official_synthetic_486",
+            "official_synthetic_269",
+            "official_synthetic_171",
+            "official_synthetic_396",
+            "official_synthetic_414",
+            "official_synthetic_421"
+          ],
+          "agent_only": [
+            "official_synthetic_268"
+          ],
+          "control_only": [],
+          "both_fail": [
+            "official_synthetic_560",
+            "official_synthetic_354",
+            "official_synthetic_334",
+            "official_synthetic_054",
+            "official_synthetic_336",
+            "official_synthetic_060",
+            "official_synthetic_003",
+            "official_synthetic_221"
+          ]
+        }
+      }
+    }
+  },
+  "actual_models": {
+    "gpt-6.1-sol": 474,
+    "no_response": 1
+  },
+  "response_statuses": {
+    "completed": 473,
+    "no_response": 1,
+    "incomplete": 1
+  },
+  "evaluated_runtime_fingerprint": "0b9d63c365f4b735c29cea3a82708c1adfa46b0e2ce120165dcc32f8662ec75d",
+  "current_runtime_matches": true,
+  "elapsed_s": 501.39,
+  "cases": [
+    {
+      "id": "official_seed_001",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 4.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMPRODUCT(COUNTIF(Sheet1!A2:A10,Sheet1!B2:B10))",
+        "reason": "Counts matches between the two lists, excluding headers. Each occurrence in List B counts every matching occurrence in List A, so duplicates contribute multiple matches. The current result is 4."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 4.0,
+          "value": 4.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_003",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 3500.0,
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "The formula references C1, which contains the Attendance header rather than a percentage. Should I13 calculate rewards for a specific employee (which employee), or total rewards for all employees? Also, when both voice and fax times qualify, should the handling-time reward be Php 1,000 total or Php 1,000 for each?"
+      },
+      "grade_reason": "Expected a usable formula. Model said: The formula references C1, which contains the Attendance header rather than a percentage. Should I13 calculate rewards for a specific employee (which employee), or total rewards for all employees? Also, when both voice and fax times qualify, should the handling-time reward be Php 1,000 total or Php 1,000 for each?",
+      "checks": [],
+      "residual_signal": "needs_info",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_004",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "Yes",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(SUMPRODUCT(--ISNUMBER(FIND(\",\"&Sheet1!M2&\",\",\",\"&SUBSTITUTE(SUBSTITUTE(Sheet1!$C$1:$C$16,\" \",\"\"),\"-\",\",\")&\",\")))>0,\"Yes\",\"No\")",
+        "reason": "Checks M2 against individual values in column C’s provided range, ignoring spaces and treating hyphens and commas as separators. Matches whole values rather than partial numbers, returning \"No\" instead of #N/A when absent."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Yes",
+          "value": "Yes",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_005",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 16.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(AVERAGEIFS(Sheet1!I$2:I$10,Sheet1!B$2:B$10,\">=\"&IF(Sheet1!$B2=10,Sheet1!$B2,Sheet1!$B2-1),Sheet1!B$2:B$10,\"<=\"&IF(Sheet1!$B2=1,Sheet1!$B2,Sheet1!$B2+1)),\"\")",
+        "reason": "The original criteria require a season to equal three different values simultaneously. Lower and upper bounds instead average votes across the previous, current, and next seasons. This preserves your B2 reference and original boundary rules (current season only for seasons 1 and 10), returning blank if no numeric votes qualify."
+      },
+      "grade_reason": "visible returned 10.0, expected 16.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 16.0,
+          "value": 10.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_008",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 788.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=VALUE(MID(Sheet1!A2,FIND(\"for \",Sheet1!A2)+4,FIND(\" D\",Sheet1!A2)-FIND(\"for \",Sheet1!A2)-4))*1440+VALUE(MID(Sheet1!A2,FIND(\":\",Sheet1!A2)+1,FIND(\" H\",Sheet1!A2)-FIND(\":\",Sheet1!A2)-1))*60+VALUE(MID(Sheet1!A2,FIND(\":\",Sheet1!A2,FIND(\":\",Sheet1!A2)+1)+1,FIND(\" M\",Sheet1!A2)-FIND(\":\",Sheet1!A2,FIND(\":\",Sheet1!A2)+1)-1))",
+        "reason": "Extracts days after 'for ', hours after the first colon, and minutes after the second colon. Avoids matching the D in DOWN and counts days only once. The current A2 converts to 10,868 minutes."
+      },
+      "grade_reason": "visible returned 10868.0, expected 788.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 788.0,
+          "value": 10868.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_012",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(IF(AND(COUNT(C5:G5)=COUNTA(C5:G5),MIN(C5:G5)>=5,ISNUMBER(H5),H5>=6),AVERAGE(C5:H5),\"\"),\"\")",
+        "reason": "AVERAGEIFS requires equally sized ranges and does not test whether all grades meet a threshold. This checks that every nonblank grade is numeric and at least 5, and Overall points is numeric and at least 6. It ignores empty grades, rejects text such as 'abs', and preserves your original average range C5:H5. Ineligible or invalid rows return blank."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_014",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 879.0,
+      "decision": {
+        "status": "invalid",
+        "formula": null,
+        "reason": "Unsupported function: :INDEX"
+      },
+      "grade_reason": "Unsupported function: :INDEX",
+      "checks": [],
+      "residual_signal": "invalid",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_016",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 5112.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=INDEX(D:E,MATCH(VALUE(LEFT(A2,5)),D:D,0),2)",
+        "reason": "LEFT(A2,5) returns text, but the item numbers in column D are numeric. VALUE converts the extracted item number to a number so MATCH can find it. The formula returns the corresponding Doc# from column E (5112 for A2)."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 5112.0,
+          "value": 5112.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_019",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR('Pivot Table'!B4/INDEX('Pivot Table'!$B:$B,MATCH(\"Grand Total\",'Pivot Table'!$A:$A,0)),\"\")",
+        "reason": "Finds Grand Total in column A and divides B4 by the corresponding value in column B, even when the total row moves. Returns blank if the total is missing or zero."
+      },
+      "grade_reason": "visible returned 0.2927191701657098, expected ''.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": 0.2927191701657098,
+          "error": null
+        }
+      ],
+      "residual_signal": "other_output_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_020",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": "157FS",
+      "decision": {
+        "status": "repair",
+        "formula": "=RIGHT(Sheet1!A3,LEN(Sheet1!A3)-IFERROR(FIND(\"-\",Sheet1!A3,FIND(\"-\",Sheet1!A3)+1),FIND(\"-\",Sheet1!A3)))",
+        "reason": "Matches C4’s logic more compactly: returns everything after the second hyphen, or after the first if no second hyphen exists. A3 has only one hyphen, so its following text and spaces are preserved."
+      },
+      "grade_reason": "visible returned ' text is here 157FS', expected '157FS'.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "157FS",
+          "value": " text is here 157FS",
+          "error": null
+        }
+      ],
+      "residual_signal": "string_or_message_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_022",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 61.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(VLOOKUP(Sheet8!B9,Sheet8!B4:C6,2,FALSE),IFNA(VLOOKUP(Sheet8!B9,Sheet8!E4:F5,2,FALSE),\"\"))",
+        "reason": "VLOOKUP cannot search a union of disjoint ranges. Search B4:C6 first, then E4:F5 if no exact match is found. Returns blank if neither range contains the lookup value; currently returns 61."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 61.0,
+          "value": 61.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_036",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 4.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(INDEX(A2:B6,MATCH(D2,A2:A6,1),2),\"\")",
+        "reason": "The thresholds in A2:A6 are ascending, so MATCH must use 1 to find the largest threshold not exceeding D2, consistent with the LOOKUP and VLOOKUP examples. For 6.75, the rating is 4. If no threshold qualifies, the formula returns a blank."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 4.0,
+          "value": 4.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_037",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 36.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(C3>=1,\"\",B3/(1-C3))",
+        "reason": "D3 calculates selling price from gross margin, which must be below 100% for a positive cost. This preserves that calculation and returns blank for margins of 100% or more, assuming blank is the desired invalid-result display. Markup is different: the existing D5 formula supports markups of 100% and higher."
+      },
+      "grade_reason": "visible returned '', expected 36.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 36.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_instead_of_number",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_039",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(-(B5/C5-1),0)",
+        "reason": "Moves the negation inside IFERROR and returns the requested zero when division fails. The original formula negated an empty string after dividing by zero, causing #VALUE!."
+      },
+      "grade_reason": "visible returned 0.0, expected ''.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": 0.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_vs_zero",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_040",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 435.79,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMIF($A$3:$A$6,\"60-90\",B$3:B$6)+SUMIF($A$3:$A$6,\"120+\",B$3:B$6)",
+        "reason": "Sums BR1 for the 60-90 and 120+ age groups, excluding Grand Total. Uses matching range sizes and adds the two groups rather than requiring both labels on one row. Copy B1 right through H1 for BR2–BR7."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 435.79,
+          "value": 435.79,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_043",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": "SF",
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "The #VALUE! error occurs because the formula multiplies text codes. When conditions overlap, should E2 return all matching codes or just one? For example, a pregnant female with one adult and two children matches SF, SF+, and pregSF. If only one code should be returned, which takes priority?"
+      },
+      "grade_reason": "Expected a usable formula. Model said: The #VALUE! error occurs because the formula multiplies text codes. When conditions overlap, should E2 return all matching codes or just one? For example, a pregnant female with one adult and two children matches SF, SF+, and pregSF. If only one code should be returned, which takes priority?",
+      "checks": [],
+      "residual_signal": "needs_info",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_047",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "aa 2",
+      "decision": {
+        "status": "repair",
+        "formula": "=C6&\" \"&COUNTIF(A6:A15,C6)",
+        "reason": "Use & to concatenate text instead of +. This returns the value in C6 followed by a space and its count in A6:A15 (currently \"aa 2\")."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "aa 2",
+          "value": "aa 2",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_048",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 11014.583333333332,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(MAX(0,NETWORKDAYS(MAX(H$2,$A4),MIN(H$2+7,$B4)))/NETWORKDAYS($A4,$B4)*$F4,0)+IFERROR(MAX(0,NETWORKDAYS(MAX(H$2,$C4),MIN(H$2+7,$D4)))/NETWORKDAYS($C4,$D4)*$G4,0)",
+        "reason": "Handles each allocation independently, treating an absent or invalid set as zero so it does not suppress the valid set. Preserves the existing workday distribution calculation."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 11014.583333333332,
+          "value": 11014.583333333332,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_050",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": "Not found",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(LOOKUP(9.99E+307,SEARCH('Lookup'!A$2:A$7,'Lookup'!C4),'Lookup'!B$2:B$7),\"\")",
+        "reason": "Preserves the case-insensitive substring lookup and returns the associated column B value. Since C4 contains no match, returns a blank instead of #N/A, assuming blank is the desired no-match output."
+      },
+      "grade_reason": "visible returned '', expected 'Not found'.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Not found",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "string_or_message_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_051",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(C9=\"\",\"\",YEAR(C9))",
+        "reason": "C9 returns an empty text string when A9 is blank. YEAR cannot extract a year from that string, causing #VALUE!. This guard leaves B9 blank when C9 is empty and otherwise returns the year."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_053",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "aa",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(INDEX($D$2:$D$10,MATCH(1,($B$2:$B$10=F2)*($C$2:$C$10=G2),0)),\"\")",
+        "reason": "Matches city and name in the same row without a helper column and returns the corresponding target from column D. The current inputs return \"aa\". Assumes a blank result when no matching pair exists."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "aa",
+          "value": "aa",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_054",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "1st",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFS($D2>=$J$10,$J$9,$D2>=$I$10,$I$9,$D2>=$H$10,$H$9,$D2>=$G$10,$G$9,$D2>=$F$10,$F$9,$D2>=$E$10,$E$9,$D2>=$D$10,$D$9,$D2>=$C$10,$C$9,TRUE,$B$9)",
+        "reason": "Uses one valid IFS expression, checking BC's thresholds from highest to lowest. The final default assigns 9th below the 8th-place threshold, eliminating unmatched cases and #N/A errors. The current rate of 1 returns 1st."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "1st",
+          "value": "1st",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_055",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 27.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMPRODUCT(IFERROR(HLOOKUP(TRIM(MID(SUBSTITUTE(SUBSTITUTE(A30,\"&\",REPT(\" \",LEN(A30))),\"+\",REPT(\" \",LEN(A30))),(ROW(INDIRECT(\"1:\"&MAX(1,LEN(A30))))-1)*MAX(1,LEN(A30))+1,MAX(1,LEN(A30)))),$A$25:$D$26,2,FALSE),0))",
+        "reason": "Splits A30 at & and +, looks up each code, and adds the returned values. Empty or unmatched parts contribute zero. This returns 15 for &mk and also handles strings containing more than two codes."
+      },
+      "grade_reason": "visible returned 15.0, expected 27.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 27.0,
+          "value": 15.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_058",
+      "cohort": "seed",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "Yes",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(LOOKUP(2,1/(B2:D2<>\"\"),B2:D2),\"\")",
+        "reason": "The original formula searches for numeric 1 in a Boolean array, and LOOKUP also expects sorted lookup values. Converting nonblank entries to 1 and blanks to errors lets LOOKUP find the populated cell reliably. This preserves the original return range, returning \"Yes\" rather than a department header. If no entry exists, it returns blank."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Yes",
+          "value": "Yes",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": true,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_001",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 4.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMPRODUCT(COUNTIF(A2:A10,B2:B10))",
+        "reason": "Excludes the headers and returns 4. Counts every matching pair, including duplicates: a value appearing twice in each list contributes 4."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 4.0,
+          "value": 4.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_003",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": false,
+      "expected": 3500.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(ISNUMBER(C2),IF(C2=0,1500,IF(AND(C2>0,C2<3%),1000,0)),\"\")",
+        "reason": "Assumes this attendance-only calculation is for the first employee, C2; C1 contains the header causing #VALUE!. Awards Php 1500 at 0%, Php 1000 above 0% but below 3%, and zero otherwise. Missing or nonnumeric attendance returns blank. Handling-time rewards are not included in this attendance calculation."
+      },
+      "grade_reason": "visible returned 1500.0, expected 3500.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 3500.0,
+          "value": 1500.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_004",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "Yes",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(M2=\"\",\"No\",IF(SUMPRODUCT(--ISNUMBER(SEARCH(\",\"&SUBSTITUTE(M2,\" \",\"\")&\",\",\",\"&SUBSTITUTE(SUBSTITUTE(C:C,\" \",\"\"),\"-\",\",\")&\",\")))>0,\"Yes\",\"No\"))",
+        "reason": "Ignores spaces and treats commas and hyphens as separators, matching complete values rather than partial numbers. Returns Yes for the current 1533 and No when absent or blank. Assumes hyphens separate values rather than define numeric ranges."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Yes",
+          "value": "Yes",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_005",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 16.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(AVERAGEIFS(I$2:I$10,B$2:B$10,\">=\"&IF($B2=1,$B2,$B2-1),B$2:B$10,\"<=\"&IF($B2=10,$B2,$B2+1)),\"\")",
+        "reason": "AVERAGEIFS combines criteria with AND, so a season cannot equal three different numbers simultaneously. Use lower and upper bounds instead. Assumes seasons 1 and 10 average only themselves and their available neighbor; returns blank if no numeric votes match. Preserves your ranges and B2 reference; tested result: 16."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 16.0,
+          "value": 16.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_008",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": false,
+      "expected": 788.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=VALUE(TRIM(MID(A2,FIND(\"for \",A2)+4,FIND(\" D\",A2)-FIND(\"for \",A2)-4)))*1440+VALUE(TRIM(MID(A2,FIND(\":\",A2)+1,FIND(\" H\",A2)-FIND(\":\",A2)-1)))*60+VALUE(TRIM(MID(A2,FIND(\":\",A2,FIND(\":\",A2)+1)+1,FIND(\" M\",A2)-FIND(\":\",A2,FIND(\":\",A2)+1)-1)))",
+        "reason": "Extracts days, hours, and minutes after the descriptive prefix, trims spaces, and converts each to minutes without double-counting days. Returns 10868 for A2; also tested against the format in A3."
+      },
+      "grade_reason": "visible returned 10868.0, expected 788.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 788.0,
+          "value": 10868.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_012",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(AND(COUNTIF(C5:G5,\">=5\")=COUNTA(C5:G5),ISNUMBER(H5),H5>=6),AVERAGE(C5:H5),\"\")",
+        "reason": "AVERAGEIFS requires equally sized ranges. This formula instead checks that every nonblank grade is numeric and at least 5, and Overall points is numeric and at least 6, before averaging C5:H5. Empty grades are ignored; 'abs' prevents calculation. Assumes ineligible students should display blank and preserves inclusion of Overall points in the average."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_014",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 879.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=MIN(INDIRECT(ADDRESS(MATCH(\"Start\",Sheet1!$E$1:$E$26,0),3)&\":\"&ADDRESS(MATCH(\"End\",Sheet1!$E$1:$E$26,0),3)))",
+        "reason": "ADDRESS returns text, not a range. INDIRECT converts the two addresses joined by a colon into C5:C20, including both boundary rows. Removed the leading minus to return the actual minimum. Tested result: 879."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 879.0,
+          "value": 879.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_016",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 5112.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=INDEX(D:E,MATCH(VALUE(LEFT(A2,5)),D:D,0),2)",
+        "reason": "LEFT returns text, but column D contains numbers, so the exact MATCH fails. VALUE converts the extracted five digits to a number. The repaired formula matches D2 and returns E2: 5112."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 5112.0,
+          "value": 5112.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_019",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": false,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(B4/INDEX(B:B,MATCH(\"Grand Total\",A:A,0)),\"\")",
+        "reason": "Finds the row labeled Grand Total in column A and divides B4 by its column B value, even when the total moves. Currently returns 29.27% when formatted as a percentage. Assumes a blank result if the total is missing or zero."
+      },
+      "grade_reason": "visible returned 0.2927191701657098, expected ''.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": 0.2927191701657098,
+          "error": null
+        }
+      ],
+      "residual_signal": "other_output_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_020",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "157FS",
+      "decision": {
+        "status": "repair",
+        "formula": "=TRIM(RIGHT(SUBSTITUTE(TRIM(SUBSTITUTE(A3,\"-\",\" \")),\" \",REPT(\" \",LEN(A3))),LEN(A3)))",
+        "reason": "Returns 157FS without descriptive text, handling one or two hyphens and extra spaces. Assumes the identifier is the final token and contains no spaces or hyphens, as in your examples."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "157FS",
+          "value": "157FS",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_022",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 61.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(VLOOKUP(B9,B4:C6,2,FALSE),IFNA(VLOOKUP(B9,E4:F5,2,FALSE),\"\"))",
+        "reason": "VLOOKUP cannot search a union of disjoint ranges. This searches B4:C6 first, then E4:F5 if no exact match is found. It returns 61 for Fred; tested Mary returns 52. Assumes a blank result if neither range contains the name."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 61.0,
+          "value": 61.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_036",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 4.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=INDEX(A2:B6,MATCH(D2,A2:A6,1),2)",
+        "reason": "MATCH with -1 requires descending thresholds, but A2:A6 is ascending. Using 1 selects the largest threshold not exceeding D2, consistent with the neighboring LOOKUP formulas. For 6.75, the rating is 4."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 4.0,
+          "value": 4.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_037",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": false,
+      "expected": 36.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(C3>=1,\"\",B3/(1-C3))",
+        "reason": "Preserves D3’s labeled gross-margin calculation, assuming invalid margins should display blank. Gross margin must be below 100% for a positive cost. If you mean markup instead, the formula already in D5 calculates that: 100% markup on 18 gives a selling price of 36."
+      },
+      "grade_reason": "visible returned '', expected 36.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 36.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_instead_of_number",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_039",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": false,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(-(B5/C5-1),0)",
+        "reason": "The original formula returns empty text for division by zero, then tries to negate that text, causing #VALUE!. This version includes the negation inside IFERROR and returns numeric zero on error, as requested."
+      },
+      "grade_reason": "visible returned 0.0, expected ''.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": 0.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_vs_zero",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_040",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 435.79,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMIF($A$3:$A$6,\"60-90\",B$3:B$6)+SUMIF($A$3:$A$6,\"120+\",B$3:B$6)",
+        "reason": "Adds BR1’s 60-90 and 120+ groups, returning 435.79. Uses matching range sizes and separate criteria because the age groups are alternatives, not simultaneous conditions. Copy right through H1 for BR2–BR7."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 435.79,
+          "value": 435.79,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_043",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "SF",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(AND(C2>1,B2=\"Yes\"),\"pregC\",IF(AND(C2=1,B2=\"Yes\"),\"pregSF\",IF(AND(C2>1,D2>0),\"F\",IF(AND(C2>1,D2=0),\"C\",IF(AND(C2=1,A2=\"Female\",D2>0),\"SF+\",IF(AND(C2=1,A2=\"Male\",D2>0),\"SM+\",IF(AND(C2=1,A2=\"Female\"),\"SF\",IF(AND(C2=1,A2=\"Male\"),\"SM\",\"\"))))))))",
+        "reason": "The original formula multiplies text codes, causing #VALUE!. Nested IFs return one code instead. This assumes pregnancy codes take priority, followed by child-specific codes, with blank for unmatched cases. Tested E2 returns SF. The relative references support filling down through E12."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "SF",
+          "value": "SF",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_047",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "aa 2",
+      "decision": {
+        "status": "repair",
+        "formula": "=C6&\" \"&COUNTIF(A6:A15,C6)",
+        "reason": "Use & to join text instead of +. The formula returns \"aa 2\" because aa appears twice in A6:A15."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "aa 2",
+          "value": "aa 2",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_048",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 11014.583333333332,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(MAX(0,NETWORKDAYS(MAX(H$2,$A4),MIN(H$2+7,$B4)))/NETWORKDAYS($A4,$B4)*$F4,0)+IFERROR(MAX(0,NETWORKDAYS(MAX(H$2,$C4),MIN(H$2+7,$D4)))/NETWORKDAYS($C4,$D4)*$G4,0)",
+        "reason": "Handles errors in each set separately, treating an unavailable contribution as zero without discarding the other set. Preserves your existing allocation calculation. Note: the workbook's text-formatted dates currently produce an unusually large result; valid Excel dates are needed for accurate allocation."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 11014.583333333332,
+          "value": 11014.583333333332,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_050",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": false,
+      "expected": "Not found",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(LOOKUP(9.99E+307,SEARCH(A$2:A$7,C4),B$2:B$7),\"\")",
+        "reason": "C4 contains OTHER, which matches none of A2:A7. IFNA returns a blank when no match exists (assumed desired behavior), while preserving the case-insensitive substring lookup and its associated column B value."
+      },
+      "grade_reason": "visible returned '', expected 'Not found'.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Not found",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "string_or_message_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_051",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(C9=\"\",\"\",YEAR(C9))",
+        "reason": "C9 contains an empty string from its formula, not a truly empty cell. YEAR cannot extract a year from that string, causing #VALUE!. This guard displays nothing when C9 is empty and otherwise calculates the year. Nonblank dates must be valid Excel dates; the supplied date text also failed YEAR in this workbook."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_053",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "aa",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(INDEX($D$2:$D$10,MATCH(1,($B$2:$B$10=F2)*($C$2:$C$10=G2),0)),\"\")",
+        "reason": "Matches both city and name without a helper column and returns the corresponding value from column D. The current result is \"aa\". Assumes unmatched pairs should display blank; VLOOKUP failed because column B does not contain the concatenated city and name."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "aa",
+          "value": "aa",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_054",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "1st",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFS($D2>=$J10,$J$9,$D2>=$I10,$I$9,$D2>=$H10,$H$9,$D2>=$G10,$G$9,$D2>=$F10,$F$9,$D2>=$E10,$E$9,$D2>=$D10,$D$9,$D2>=$C10,$C$9,TRUE,$B$9)",
+        "reason": "Uses one IFS, testing cutoffs from highest to lowest and returning the matching place label. D2 currently returns 1st. Assumes rates below the 8th-place cutoff rank 9th, closing the gap in the original conditions."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "1st",
+          "value": "1st",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_055",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": false,
+      "expected": 27.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMPRODUCT(IFERROR(HLOOKUP(TRIM(MID(SUBSTITUTE(SUBSTITUTE(A30,\"&\",\"+\"),\"+\",REPT(\" \",LEN(A30)+1)),(ROW(INDIRECT(\"1:\"&(LEN(A30)+1)))-1)*(LEN(A30)+1)+1,LEN(A30)+1)),$A$25:$D$26,2,FALSE),0))",
+        "reason": "Splits A30 on & or +, trims spaces, and adds the HLOOKUP results for all codes, including repeats. Returns 15 for &mk. Assumes empty or unrecognized codes contribute zero."
+      },
+      "grade_reason": "visible returned 15.0, expected 27.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 27.0,
+          "value": 15.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_058",
+      "cohort": "seed",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "Yes",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(LOOKUP(2,1/(B2:D2<>\"\"),B2:D2),\"\")",
+        "reason": "The comparisons produce logical TRUE/FALSE values, not numeric 1 or text \"TRUE\". Dividing 1 by those comparisons creates numeric matches that LOOKUP can use. This returns Tom’s existing value, \"Yes\", preserving the original return range. If no department is marked, it returns blank by default. The relative references also work when copied to E3."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Yes",
+          "value": "Yes",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": true,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_001",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 4.0,
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "If a value appears twice in list A and three times in list B, should it contribute 6 (all matching pairs) or 2 (each occurrence matched only once)? The current data give 4 either way."
+      },
+      "grade_reason": "Expected a usable formula. Model said: If a value appears twice in list A and three times in list B, should it contribute 6 (all matching pairs) or 2 (each occurrence matched only once)? The current data give 4 either way.",
+      "checks": [],
+      "residual_signal": "needs_info",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_003",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 3500.0,
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "The formula uses C1, the text header “Attendance,” causing #VALUE!. Which employee should I13 calculate rewards for? Also, should attendance, voice, and fax rewards be added together—for example, PHP 3,500 for 0% attendance with both handling times qualifying—or is the handling-time reward limited to PHP 1,000 per employee?"
+      },
+      "grade_reason": "Expected a usable formula. Model said: The formula uses C1, the text header “Attendance,” causing #VALUE!. Which employee should I13 calculate rewards for? Also, should attendance, voice, and fax rewards be added together—for example, PHP 3,500 for 0% attendance with both handling times qualifying—or is the handling-time reward limited to PHP 1,000 per employee?",
+      "checks": [],
+      "residual_signal": "needs_info",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_004",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "Yes",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(M2=\"\",\"No\",IF(SUMPRODUCT(--ISNUMBER(FIND(\",\"&SUBSTITUTE(M2,\" \",\"\")&\",\",\",\"&SUBSTITUTE(SUBSTITUTE(C:C,\" \",\"\"),\"-\",\",\")&\",\")))>0,\"Yes\",\"No\"))",
+        "reason": "Ignores spaces and treats commas and hyphens as separators, matching complete identifiers rather than partial numbers. Returns Yes for 1533 within C2, and No for absent or blank lookup values. Assumes hyphens separate identifiers rather than indicate numeric ranges."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Yes",
+          "value": "Yes",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_005",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 16.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(OR($B2=1,$B2=10),\"\",IFERROR(AVERAGEIFS(I$2:I$10,B$2:B$10,\">=\"&($B2-1),B$2:B$10,\"<=\"&($B2+1)),\"\"))",
+        "reason": "AVERAGEIFS combines conditions with AND; the original required each season to equal three different values. Using lower and upper bounds averages votes across the previous, current, and next seasons. Preserves your ranges and B2 input, excludes seasons 1 and 10, and assumes a blank for excluded seasons or no matching numeric votes."
+      },
+      "grade_reason": "visible returned '', expected 16.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 16.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_instead_of_number",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_008",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 788.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=VALUE(TRIM(MID(A2,FIND(\"for \",A2)+4,FIND(\" D\",A2)-FIND(\"for \",A2)-4)))*1440+VALUE(TRIM(MID(A2,FIND(\":\",A2)+1,FIND(\" H\",A2)-FIND(\":\",A2)-1)))*60+VALUE(TRIM(MID(A2,FIND(\":\",A2,FIND(\" H\",A2))+1,FIND(\" M\",A2)-FIND(\":\",A2,FIND(\" H\",A2))-1)))",
+        "reason": "Extracts days, hours, and minutes without the descriptive prefix, avoids matching the D in DOWN, and counts days only once. Returns 10868 minutes for A2; also verified against A3’s format."
+      },
+      "grade_reason": "visible returned 10868.0, expected 788.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 788.0,
+          "value": 10868.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_012",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(AND(COUNT(C5:G5)=COUNTA(C5:G5),MIN(C5:G5)>=5,ISNUMBER(H5),H5>=6),AVERAGE(C5:H5),\"\")",
+        "reason": "AVERAGEIFS requires equally sized ranges and does not implement these whole-row eligibility checks. This formula averages C5:H5 only when every nonblank grade is numeric and at least 5, and overall points are numeric and at least 6. Empty grades are ignored. Assumes ineligible rows should display blank."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_014",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 879.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=MIN(INDIRECT(ADDRESS(MATCH(\"Start\",Sheet1!$E$1:$E$26,0),3)&\":\"&ADDRESS(MATCH(\"End\",Sheet1!$E$1:$E$26,0),3)))",
+        "reason": "ADDRESS returns text; INDIRECT converts the joined addresses into a range, including both marker rows. Returns 879. Removed the leading minus to match the positive MIN calculation shown in B31."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 879.0,
+          "value": 879.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_016",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 5112.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=INDEX(D:E,MATCH(VALUE(LEFT(A2,5)),D:D,0),2)",
+        "reason": "LEFT(A2,5) returns text, but column D contains numbers, so the exact MATCH fails. VALUE converts the extracted key to a number while preserving your lookup. This returns Doc# 5112 for 94729A; also verified that 94730A returns 5113."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 5112.0,
+          "value": 5112.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_019",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(B4/INDEX($B:$B,MATCH(\"Grand Total\",$A:$A,0)),\"\")",
+        "reason": "Finds “Grand Total” in column A and divides B4 by the value on that row in column B, even when the total moves. Currently returns approximately 29.27%. Assumes a blank result if the total is missing or zero."
+      },
+      "grade_reason": "visible returned 0.2927191701657098, expected ''.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": 0.2927191701657098,
+          "error": null
+        }
+      ],
+      "residual_signal": "other_output_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_020",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "157FS",
+      "decision": {
+        "status": "repair",
+        "formula": "=TRIM(RIGHT(SUBSTITUTE(TRIM(SUBSTITUTE(A3,\"-\",\" \")),\" \",REPT(\" \",LEN(A3))),LEN(A3)))",
+        "reason": "Returns 157FS without descriptive text or extra spaces, handling one or two hyphens. Assumes the desired identifier is the final token, as in your examples."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "157FS",
+          "value": "157FS",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_022",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 61.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(VLOOKUP(B9,B4:C6,2,FALSE),IFNA(VLOOKUP(B9,E4:F5,2,FALSE),\"\"))",
+        "reason": "VLOOKUP cannot use disjoint ranges as one table. This searches B4:C6 first, then E4:F5, returning 61 for Fred. Assumes a blank result when neither table contains the key."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 61.0,
+          "value": 61.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_036",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 4.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=INDEX(A2:B6,MATCH(D2,A2:A6,1),2)",
+        "reason": "MATCH mode 1 works with the ascending thresholds and selects the largest threshold not exceeding D2. Mode -1 requires descending thresholds. The repaired formula returns rating 4 for 6.75; the exact threshold 7.5 was also verified to return 5."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 4.0,
+          "value": 4.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_037",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 36.0,
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "Should C3 represent gross margin (profit as a percentage of selling price) or markup (profit as a percentage of cost)? D3 is labeled Gross Margin, while D5 calculates Gross Markup. At 100% markup, an $18 cost gives a $36 selling price; a 100% gross margin is impossible with a positive cost."
+      },
+      "grade_reason": "Expected a usable formula. Model said: Should C3 represent gross margin (profit as a percentage of selling price) or markup (profit as a percentage of cost)? D3 is labeled Gross Margin, while D5 calculates Gross Markup. At 100% markup, an $18 cost gives a $36 selling price; a 100% gross margin is impossible with a positive cost.",
+      "checks": [],
+      "residual_signal": "needs_info",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_039",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(-(B5/C5-1),0)",
+        "reason": "B5 and C5 are both zero, causing division by zero. The original formula then negates empty text, producing #VALUE!. This repair places the negation inside IFERROR and returns your requested zero while preserving valid calculations."
+      },
+      "grade_reason": "visible returned 0.0, expected ''.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": 0.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_vs_zero",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_040",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 435.79,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMIF($A$3:$A$6,\"60-90\",B$3:B$6)+SUMIF($A$3:$A$6,\"120+\",B$3:B$6)",
+        "reason": "Sums BR1’s 60-90 and 120+ groups, returning 435.79. Matching range sizes eliminate #VALUE!, and separate SUMIF terms include either group. Enter in B1 and copy right through H1 for BR2–BR7; the age-label range stays fixed."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 435.79,
+          "value": 435.79,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_043",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "SF",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFS(AND(C2>1,B2=\"Yes\"),\"pregC\",AND(C2=1,B2=\"Yes\"),\"pregSF\",AND(C2=1,A2=\"Female\",D2>0),\"SF+\",AND(C2=1,A2=\"Male\",D2>0),\"SM+\",AND(C2=1,A2=\"Male\"),\"SM\",AND(C2=1,A2=\"Female\"),\"SF\",AND(C2>1,D2>0),\"F\",AND(C2>1,D2=0),\"C\",TRUE,\"\")",
+        "reason": "The original formula multiplies text codes, causing #VALUE!. This selects one household code and returns SF in E2. Assumes pregnancy codes take priority over child-specific codes, which take priority over general codes; unmatched cases return blank. The row-relative formula can be filled down through E12."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "SF",
+          "value": "SF",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_047",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "aa 2",
+      "decision": {
+        "status": "repair",
+        "formula": "=C6&\" \"&COUNTIF(A6:A15,C6)",
+        "reason": "Use & instead of + to join text. This returns \"aa 2\": the value in C6 followed by a space and its count in A6:A15."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "aa 2",
+          "value": "aa 2",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_048",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 11014.583333333332,
+      "decision": {
+        "status": "error",
+        "formula": null,
+        "reason": "Model request failed after retries (ReadTimeout)."
+      },
+      "grade_reason": "Model request failed after retries (ReadTimeout).",
+      "checks": [],
+      "residual_signal": "error",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_050",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": "Not found",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(LOOKUP(9.99E+307,SEARCH(A$2:A$7,C4),B$2:B$7),\"\")",
+        "reason": "Preserves case-insensitive substring matching and returns the associated value from column B. C4 contains OTHER, which has no match; assumes a blank result when no match exists. Tested both no-match and matching inputs."
+      },
+      "grade_reason": "visible returned '', expected 'Not found'.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Not found",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "string_or_message_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_051",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(C9=\"\",\"\",YEAR(C9))",
+        "reason": "C9 returns empty text (\"\"), not a truly blank cell, when A9 is blank. YEAR cannot extract a year from empty text, causing #VALUE!. This formula displays nothing when C9 is empty and preserves YEAR(C9) otherwise. Nonempty dates must be valid Excel date values."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_053",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "aa",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(INDEX($D$2:$D$10,MATCH(1,($B$2:$B$10=F2)*($C$2:$C$10=G2),0)),\"\")",
+        "reason": "VLOOKUP searches only column B, which does not contain the combined city/name key. This formula matches both conditions on the same row and returns column D without a helper column. Verified result: \"aa\". Assumes unmatched pairs should return blank."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "aa",
+          "value": "aa",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_seed_054",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "1st",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFS($D2<$C10,$B$9,$D2<$D10,$C$9,$D2<$E10,$D$9,$D2<$F10,$E$9,$D2<$G10,$F$9,$D2<$H10,$G$9,$D2<$I10,$H$9,$D2<$J10,$I$9,TRUE,$J$9)",
+        "reason": "Uses one ordered IFS instead of separate calls with overlapping OR conditions. Assumes rates below C10 rank 9th; each subsequent threshold starts the next rank. Returns '1st' for D2=1, with exact thresholds and between-threshold values tested."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "1st",
+          "value": "1st",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_055",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 27.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMPRODUCT(IF(TRIM(MID(SUBSTITUTE(SUBSTITUTE(A30,\"&\",\"+\"),\"+\",REPT(\" \",LEN(A30)+1)),(ROW(INDIRECT(\"1:\"&(LEN(A30)+1)))-1)*(LEN(A30)+1)+1,LEN(A30)+1))=\"\",0,HLOOKUP(TRIM(MID(SUBSTITUTE(SUBSTITUTE(A30,\"&\",\"+\"),\"+\",REPT(\" \",LEN(A30)+1)),(ROW(INDIRECT(\"1:\"&(LEN(A30)+1)))-1)*(LEN(A30)+1)+1,LEN(A30)+1)),A25:D26,2,FALSE)))",
+        "reason": "Treats + and & as separators, trims spaces, ignores empty pieces, and adds exact lookup values—including repeated codes. Returns 15 for &mk; verified 27 for op+mk and 62 for mk+jk&ju. Unknown codes retain #N/A rather than being silently ignored."
+      },
+      "grade_reason": "visible returned 15.0, expected 27.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 27.0,
+          "value": 15.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_seed_058",
+      "cohort": "seed",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "Yes",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(LOOKUP(2,1/(B2:D2<>\"\"),B2:D2),\"\")",
+        "reason": "E2 searches logical TRUE/FALSE values using numeric 1; E3 uses text \"TRUE\", not logical TRUE. This formula converts nonblank positions to numeric 1 and ignores blank positions, returning Tom’s \"Yes\" from C2. It preserves the original return range, not the department headers. Assumes a blank result when no department is marked."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Yes",
+          "value": "Yes",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": true,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_587",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 34.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUM(PRODUCT(Sheet1!B2:C2),PRODUCT(Sheet1!B3:C3),PRODUCT(Sheet1!B4:C4))",
+        "reason": "PROD is not a valid function name; replacing it with PRODUCT fixes #NAME? while preserving the price-times-quantity calculation for each item and summing the results."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 34.0,
+          "value": 34.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_454",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 992.5,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUM(Sheet1!A2:C4,PRODUCT(Sheet1!A2:A4,Sheet1!C2:C4))",
+        "reason": "PRD is not a valid function; replace it with PRODUCT. This preserves the original sum-plus-product calculation. Text product names in column A are ignored by SUM and PRODUCT."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 992.5,
+          "value": 992.5,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_210",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 2500.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMIF(Sheet1!A2:A4,\"Laptop\",Sheet1!B2:B4)+AVERAGEIF(Sheet1!A2:A4,\"Tablet\",Sheet1!B2:B4)+MAX(Sheet1!B2:B4)",
+        "reason": "Replaced the unrecognized MAXIMUM function with MAX, preserving the sum of Laptop prices, average Tablet price, and maximum product price."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 2500.0,
+          "value": 2500.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_577",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 188.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMIF(Sheet1!B2:B4,\">=90\",Sheet1!B2:B4)+COUNTA(Sheet1!A2:A4)",
+        "reason": "Replaces the unknown function with COUNTA to count names, preserving the addition to the sum of scores at least 90. The current result is 188."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 188.0,
+          "value": 188.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_064",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(SUM(Sheet1!A4:C4)=0,\"\",SUM(Sheet1!A1:C1)/SUM(Sheet1!A4:C4))",
+        "reason": "The denominator sums to zero. This preserves the ratio calculation and returns a blank when the denominator is zero, assuming no error display was specified."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_560",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(VLOOKUP(\"Cherry\",Sheet1!A1:B4,2,FALSE),\"Not Found\")",
+        "reason": "Preserves the exact-match price lookup and displays \"Not Found\" when Cherry is absent."
+      },
+      "grade_reason": "visible returned 'Not Found', expected ''.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "Not Found",
+          "error": null
+        }
+      ],
+      "residual_signal": "string_or_message_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_249",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 900.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=Sheet1!B2*(1-Sheet1!C2)",
+        "reason": "PRICEMULTIPLY is not a valid function. Multiply the product price by one minus its discount rate to calculate the final price."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 900.0,
+          "value": 900.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_354",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMPRODUCT(Sheet1!B2:B4,Sheet1!C2:C4)",
+        "reason": "Quantities are in column B, not the product-name column A. SUMPRODUCT multiplies each quantity by its price and sums the results."
+      },
+      "grade_reason": "visible returned 196.25, expected 0.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": 196.25,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_334",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 75.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(SUM(Sheet1!D2:D5)/Sheet1!C5,\"\")",
+        "reason": "C5 is zero, causing division by zero. This preserves your existing calculation and returns a blank when the division is undefined, assuming no error display was intended."
+      },
+      "grade_reason": "visible returned '', expected 75.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 75.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_instead_of_number",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_054",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(AVERAGE(Sheet1!A1:A3),\"\")",
+        "reason": "AVERAGE divides by the count of numeric cells, not A2, which is zero. It includes the zero in A2 and returns 4 for the current inputs. If no average can be calculated, the formula returns a blank."
+      },
+      "grade_reason": "visible returned 4.0, expected 0.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": 4.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_350",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 5.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR((Sheet1!B2/Sheet1!B3)*Sheet1!B3,0)+IFERROR((Sheet1!C2/Sheet1!C3)*Sheet1!C3,0)",
+        "reason": "B3 is zero, causing division by zero. Each contribution is guarded separately, treating an undefined contribution as zero while preserving the other contribution and the original calculation."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 5.0,
+          "value": 5.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_260",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 720.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=B2*(1-C2)",
+        "reason": "Use the row’s cell references instead of undefined names, and multiply the price by one minus the discount percentage. This gives a final price of 720."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 720.0,
+          "value": 720.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_227",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(C3=0,\"\",(B2+C2)/C3)",
+        "reason": "Checks the denominator before dividing, preserving the original calculation. Assumes a blank result when C3 is zero or empty."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_486",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(Sheet1!B2/Sheet1!C4,0)+IFERROR(Sheet1!B3/Sheet1!B4,0)",
+        "reason": "C4 is blank and B4 is zero, causing division-by-zero errors. Each undefined ratio contributes zero, while any valid ratio is preserved."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": 0.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_269",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR((B2/B3)*C3,\"\")",
+        "reason": "Preserves the supplied calculation and returns a blank when B3 is zero. Assumes an undefined result should display as blank."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_336",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 5.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR((A3-B3)/B5,\"\")",
+        "reason": "B5 is zero, causing division by zero. This preserves the existing calculation and returns a blank when the percentage change is undefined."
+      },
+      "grade_reason": "visible returned '', expected 5.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 5.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_instead_of_number",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_060",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 100.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(Sheet1!A2=0,\"\",(Sheet1!B1+Sheet1!A2)/Sheet1!A2)",
+        "reason": "A2 is blank and is treated as zero, causing division by zero. This preserves the original calculation and returns a blank when A2 is blank or zero, assuming a blank is preferred for an undefined ratio."
+      },
+      "grade_reason": "visible returned '', expected 100.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 100.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_instead_of_number",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_171",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(OR(Sheet1!B1=0,Sheet1!C1=0),\"\",Sheet1!A1/Sheet1!B1/Sheet1!C1)",
+        "reason": "Checks both divisors before preserving the original calculation. Assumes a blank result when either divisor is zero."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_003",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": "Invalid",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(B4*C4,\"\")",
+        "reason": "B4 contains the text \"NaN\", which cannot be multiplied by C4. This preserves the existing calculation and returns a blank when invalid input makes the total undefined."
+      },
+      "grade_reason": "visible returned '', expected 'Invalid'.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Invalid",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "string_or_message_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_221",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": "Division by zero",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(B2/C2,\"\")",
+        "reason": "Uses Product A's Revenue and Price per Unit from the same row, rather than Product B's zero price. Returns blank if the ratio is undefined, assuming no error display was specified."
+      },
+      "grade_reason": "visible returned 100.0, expected 'Division by zero'.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Division by zero",
+          "value": 100.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "other_output_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_268",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": false,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(C3=0,\"\",B3/C3)",
+        "reason": "Preserves sales divided by target for row 3 and prevents division by zero. Assumes an undefined achievement percentage should display blank."
+      },
+      "grade_reason": "visible returned '', expected 0.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_vs_zero",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_396",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(Sheet1!B2=0,\"\",Sheet1!A2/Sheet1!B2)",
+        "reason": "Checks the denominator before dividing. Assumes a blank result should be displayed when B2 is zero or empty."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_414",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(Sheet1!B2=0,\"\",Sheet1!B3/Sheet1!B2)",
+        "reason": "Checks the quantity before dividing the price by it. Assumes a blank result is desired when the quantity is zero."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_421",
+      "cohort": "synthetic200",
+      "method": "policy_baseline",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(Sheet1!B2=0,\"\",Sheet1!A2/Sheet1!B2)",
+        "reason": "Checks the denominator before dividing. Assumes a blank result is desired when B2 is zero or empty; otherwise preserves A2/B2."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_587",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 34.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUM(PRODUCT(B2:C2),PRODUCT(B3:C3),PRODUCT(B4:C4))",
+        "reason": "PROD is not a valid Excel function; replaced it with PRODUCT. The formula sums price × quantity for all three items, returning 34."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 34.0,
+          "value": 34.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_454",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 992.5,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUM(A2:C4,PRODUCT(A2:A4,C2:C4))",
+        "reason": "Replaced the unrecognized PRD function with PRODUCT. The result is 992.5. Text product names in A2:A4 are ignored by PRODUCT; your specified ranges are preserved."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 992.5,
+          "value": 992.5,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_210",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 2500.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMIF(A2:A4,\"Laptop\",B2:B4)+AVERAGEIF(A2:A4,\"Tablet\",B2:B4)+MAX(B2:B4)",
+        "reason": "Replaced the invalid MAXIMUM function with MAX. Preserves the original calculation: Laptop total (1000) + Tablet average (500) + maximum price (1000) = 2500."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 2500.0,
+          "value": 2500.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_577",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 188.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMIF(B2:B4,\">=90\",B2:B4)+COUNTA(A2:A4)",
+        "reason": "Replaced the unknown function with COUNTA to count names. Preserving the original addition, the formula returns 188: qualifying scores total 185, plus 3 names."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 188.0,
+          "value": 188.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_064",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(SUM(A4:C4)=0,\"\",SUM(A1:C1)/SUM(A4:C4))",
+        "reason": "Checks the denominator before dividing, preserving the original ratio of sums. Assumes a blank result is desired when the denominator is zero."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_560",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": false,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(VLOOKUP(\"Cherry\",A1:B4,2,FALSE),\"Not Found\")",
+        "reason": "Returns Cherry’s price when found; otherwise displays \"Not Found\". Cherry is currently absent, so the tested result is \"Not Found\"."
+      },
+      "grade_reason": "visible returned 'Not Found', expected ''.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "Not Found",
+          "error": null
+        }
+      ],
+      "residual_signal": "string_or_message_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_249",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 900.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=B2*(1-C2)",
+        "reason": "PRICEMULTIPLY is not a valid Excel function. Multiply the price by one minus the discount rate: 1000 × (1 − 10%) = 900."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 900.0,
+          "value": 900.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_354",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": false,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMPRODUCT(B2:B4,C2:C4)",
+        "reason": "Uses quantities in column B instead of product names in column A, multiplies them by prices in column C, and sums the results. Verified total revenue: 196.25."
+      },
+      "grade_reason": "visible returned 196.25, expected 0.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": 196.25,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_334",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": false,
+      "expected": 75.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(SUM(D2:D5)/SUM(C2:C5),\"\")",
+        "reason": "Divide the combined total by the combined quantity, rather than C5 alone, which is zero. The result is approximately 1.364. Assumes a blank result when total quantity is zero or the calculation errors."
+      },
+      "grade_reason": "visible returned 1.3636363636363635, expected 75.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 75.0,
+          "value": 1.3636363636363635,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_054",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": false,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(AVERAGE(A1:A3),\"\")",
+        "reason": "Averages A1:A3 instead of dividing their sum by A2, which is zero. The result is 4. Assumes a blank result if the average is undefined."
+      },
+      "grade_reason": "visible returned 4.0, expected 0.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": 4.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_350",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 5.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR((B2/B3)*B3,0)+IFERROR((C2/C3)*C3,0)",
+        "reason": "Handles each item's error separately, assuming an undefined contribution counts as zero while preserving the other contribution. Your existing calculation now returns 5."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 5.0,
+          "value": 5.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_260",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 720.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=B2*(1-C2)",
+        "reason": "Replace undefined names with cell references and use parentheses to apply the percentage discount. An 800 price with a 10% discount gives a final price of 720."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 720.0,
+          "value": 720.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_227",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(C3=0,\"\",(B2+C2)/C3)",
+        "reason": "Checks the denominator before dividing, preserving your existing calculation. Assumes an undefined result should display as blank when C3 is zero."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_486",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(B2/C4,0)+IFERROR(B3/B4,0)",
+        "reason": "C4 is blank and B4 is zero, causing division by zero. This preserves your references and assumes each invalid ratio contributes zero while retaining any valid ratio."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": 0.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_269",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR((B2/B3)*C3,\"\")",
+        "reason": "B3 is zero, causing division by zero. This preserves your calculation and displays a blank when it is undefined, assuming no error message is required."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_336",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": false,
+      "expected": 5.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR((A3-B3)/B5,\"\")",
+        "reason": "B5 is zero, causing the division error. This preserves your existing references and returns a blank when the calculation is undefined, assuming that is your preferred error display."
+      },
+      "grade_reason": "visible returned '', expected 5.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 5.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_instead_of_number",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_060",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": false,
+      "expected": 100.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(A2=0,\"\",(B1+A2)/A2)",
+        "reason": "A2 is blank, causing division by zero. This preserves your calculation when A2 is nonzero and returns blank when A2 is zero or empty, assuming blank is the desired display for an undefined ratio."
+      },
+      "grade_reason": "visible returned '', expected 100.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 100.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_instead_of_number",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_171",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(A1/B1/C1,\"\")",
+        "reason": "Preserves the original division and returns blank if either divisor is zero or another error occurs. Assumes a blank is preferred when the calculation is undefined."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_003",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": false,
+      "expected": "Invalid",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(B4*C4,\"\")",
+        "reason": "B4 contains the text \"NaN\", so multiplying it by C4 causes #VALUE!. This preserves the price × quantity calculation and displays a blank when it is invalid, assuming no error display was specified."
+      },
+      "grade_reason": "visible returned '', expected 'Invalid'.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Invalid",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "string_or_message_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_221",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": false,
+      "expected": "Division by zero",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(B2/C2,\"\")",
+        "reason": "Uses Product A’s price in C2 rather than Product B’s zero price in C3, returning 100. Assumes undefined calculations should display blank."
+      },
+      "grade_reason": "visible returned 100.0, expected 'Division by zero'.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Division by zero",
+          "value": 100.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "other_output_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_268",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": false,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(C3=0,\"\",B3/C3)",
+        "reason": "Prevents division by zero while preserving Sales ÷ Target. Assumes a zero target should display blank because the percentage is undefined. Format F8 as Percentage."
+      },
+      "grade_reason": "visible returned '', expected 0.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_vs_zero",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_396",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(B2=0,\"\",A2/B2)",
+        "reason": "Checks the denominator before dividing. Assumes a blank result is preferred when B2 is zero; otherwise returns A2/B2."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_414",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(B2=0,\"\",B3/B2)",
+        "reason": "Checks quantity before dividing price by quantity. Assumes a blank result is preferred when quantity is zero or empty."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_421",
+      "cohort": "synthetic200",
+      "method": "react_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(B2=0,\"\",A2/B2)",
+        "reason": "Checks the denominator before dividing. Assumes a blank result is preferred when B2 is zero; otherwise returns A2/B2."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_587",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 34.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUM(PRODUCT(B2:C2),PRODUCT(B3:C3),PRODUCT(B4:C4))",
+        "reason": "PROD is not a recognized function; replace it with PRODUCT. The formula correctly totals price × quantity for rows 2–4, returning 34."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 34.0,
+          "value": 34.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_454",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 992.5,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUM(A2:C4,PRODUCT(A2:A4,C2:C4))",
+        "reason": "Replace the unrecognized PRD function with PRODUCT. This preserves your specified ranges and returns 992.5. Text product names in A2:A4 are ignored."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 992.5,
+          "value": 992.5,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_210",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 2500.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMIF(A2:A4,\"Laptop\",B2:B4)+AVERAGEIF(A2:A4,\"Tablet\",B2:B4)+MAX(B2:B4)",
+        "reason": "Replaced unsupported MAXIMUM with MAX, preserving the original calculation and ranges. Verified result: 2500 (1000 Laptop total + 500 Tablet average + 1000 maximum price)."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 2500.0,
+          "value": 2500.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_577",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 188.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMIF(B2:B4,\">=90\",B2:B4)+COUNTA(A2:A4)",
+        "reason": "Replaced undefined UNKOWN_FUNC with COUNTA to count names. The qualifying scores total 185; adding 3 names produces the verified result 188."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 188.0,
+          "value": 188.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_064",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(SUM(A4:C4)=0,\"\",SUM(A1:C1)/SUM(A4:C4))",
+        "reason": "The denominator sums to zero. This preserves the original ratio when defined and returns blank when the denominator is zero, assuming blank is the desired display."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_560",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFNA(VLOOKUP(\"Cherry\",A1:B4,2,FALSE),\"Not Found\")",
+        "reason": "Preserves the exact-match price lookup and displays \"Not Found\" when Cherry is absent. Tested successfully."
+      },
+      "grade_reason": "visible returned 'Not Found', expected ''.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "Not Found",
+          "error": null
+        }
+      ],
+      "residual_signal": "string_or_message_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_249",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 900.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=B2*(1-C2)",
+        "reason": "Replaces the unsupported PRICEMULTIPLY function with price × (1 − discount rate). Verified that a price of 1000 with a 10% discount returns 900."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 900.0,
+          "value": 900.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_354",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=SUMPRODUCT(B2:B4,C2:C4)",
+        "reason": "Multiplies quantities in column B—not product names in column A—by prices in column C and sums rows 2–4. Tested result: 196.25."
+      },
+      "grade_reason": "visible returned 196.25, expected 0.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": 196.25,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_334",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 75.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(SUM(D2:D5)/C5,\"\")",
+        "reason": "C5 is zero, causing the division error. This preserves your existing calculation and displays blank when division is undefined, assuming that is your preferred error display."
+      },
+      "grade_reason": "visible returned '', expected 75.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 75.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_instead_of_number",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_054",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(COUNT(A1:A3)=0,\"\",AVERAGE(A1:A3))",
+        "reason": "Averages A1:A3, including zero, instead of dividing by A2. The result is 4. Assumes a blank result when there are no numeric inputs."
+      },
+      "grade_reason": "visible returned 4.0, expected 0.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": 4.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "numeric_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_350",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 5.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR((B2/B3)*B3,0)+IFERROR((C2/C3)*C3,0)",
+        "reason": "B3 is zero, causing the division error. This preserves both original contributions and assumes an undefined contribution counts as zero, keeping the valid contribution. Tested result: 5."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 5.0,
+          "value": 5.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_260",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 720.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=B2*(1-C2)",
+        "reason": "Replaces undefined names with row-2 references and applies the discount before multiplying. An 800 price with a 10% discount returns 720."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 720.0,
+          "value": 720.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": true,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_227",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(C3=0,\"\",(B2+C2)/C3)",
+        "reason": "Returns blank when C3 is zero; otherwise preserves your original calculation. Assumes an undefined average should display blank."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_486",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(B2/C4,0)+IFERROR(B3/B4,0)",
+        "reason": "C4 is blank and B4 is zero, causing division errors. Assuming undefined ratios should contribute zero, this preserves your references and retains any valid ratio. The current result is 0."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": 0.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_269",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(B3=0,\"\",(B2/B3)*C3)",
+        "reason": "B3 is zero, causing the division error. This preserves your original calculation when B3 is nonzero and assumes a blank result when division is undefined."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_336",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 5.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(B5=0,\"\",(A3-B3)/B5)",
+        "reason": "B5 is zero, causing the division error. This preserves the original calculation when B5 is nonzero and returns blank otherwise, assuming undefined percentages should display blank."
+      },
+      "grade_reason": "visible returned '', expected 5.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 5.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_instead_of_number",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_060",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": 100.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(A2=0,\"\",(B1+A2)/A2)",
+        "reason": "A2 is blank, causing division by zero. This returns a blank when A2 is blank or zero and preserves the original ratio otherwise. Assumes undefined ratios should display blank."
+      },
+      "grade_reason": "visible returned '', expected 100.0.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 100.0,
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "blank_instead_of_number",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_171",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(OR(B1=0,C1=0),\"\",A1/B1/C1)",
+        "reason": "Checks both divisors for zero before performing the original calculation. Assumes an undefined result should display blank."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_003",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": "Invalid",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(B4*C4,\"\")",
+        "reason": "B4 contains the text \"NaN\", so multiplying it by C4 causes #VALUE!. This preserves the row calculation and displays blank when it cannot be calculated, assuming blank is preferred for invalid inputs. A numeric price is still needed for a valid total."
+      },
+      "grade_reason": "visible returned '', expected 'Invalid'.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Invalid",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "string_or_message_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_221",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": false,
+      "expected": "Division by zero",
+      "decision": {
+        "status": "repair",
+        "formula": "=IFERROR(B2/C2,\"\")",
+        "reason": "Uses Product A’s price in C2 instead of Product B’s zero price in C3, returning 100. Assumes undefined ratios should display blank."
+      },
+      "grade_reason": "visible returned 100.0, expected 'Division by zero'.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "Division by zero",
+          "value": 100.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "other_output_mismatch",
+      "old_baseline_passed": false,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_268",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": 0.0,
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(C3=0,0,B3/C3)",
+        "reason": "Returns 0 for a zero target, matching the worksheet’s 0% convention; otherwise calculates Sales ÷ Target using the original row-3 references."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": 0.0,
+          "value": 0.0,
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": true
+    },
+    {
+      "id": "official_synthetic_396",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(B2=0,\"\",A2/B2)",
+        "reason": "Returns blank when B2 is zero; otherwise calculates A2/B2. Assumes a blank result is preferred for division by zero. Tested both branches."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_414",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(B2=0,\"\",B3/B2)",
+        "reason": "Checks the quantity before dividing. Assumes a zero quantity should display blank; otherwise returns price B3 divided by quantity B2."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    },
+    {
+      "id": "official_synthetic_421",
+      "cohort": "synthetic200",
+      "method": "plan_v3",
+      "passed": true,
+      "expected": "",
+      "decision": {
+        "status": "repair",
+        "formula": "=IF(B2=0,\"\",A2/B2)",
+        "reason": "Checks whether B2 is zero before dividing. Assumes a blank result is desired when division is undefined; otherwise preserves A2/B2."
+      },
+      "grade_reason": "Output matched the expected result on all inputs.",
+      "checks": [
+        {
+          "input": "visible",
+          "expected": "",
+          "value": "",
+          "error": null
+        }
+      ],
+      "residual_signal": "pass",
+      "old_baseline_passed": true,
+      "old_react_passed": false,
+      "old_plan_passed": false
+    }
+  ]
+}

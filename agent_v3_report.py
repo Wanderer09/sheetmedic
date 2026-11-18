@@ -12,6 +12,28 @@ from official_eval import runtime_fingerprint
 from report import read_runs, summary
 
 
+def residual_signal(task, row):
+    if row["passed"]:
+        return "pass"
+    if row["decision"]["status"] != "repair":
+        return row["decision"]["status"]
+    if "Array output" in row["grade_reason"]:
+        return "array_output_mismatch"
+    visible = next((c for c in row["checks"] if c.get("input") == "visible"), None)
+    if not visible or visible.get("error"):
+        return "execution_or_missing_output"
+    expected, value = task["expected"], visible["value"]
+    if expected in (None, "", 0) and value in (None, "", 0):
+        return "blank_vs_zero"
+    if isinstance(expected, (int, float)) and value in (None, ""):
+        return "blank_instead_of_number"
+    if isinstance(expected, (int, float)) and isinstance(value, (int, float)):
+        return "numeric_mismatch"
+    if isinstance(expected, str) and isinstance(value, str):
+        return "string_or_message_mismatch"
+    return "other_output_mismatch"
+
+
 def generate(directory, output):
     config = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
     complete = json.loads((directory / "completion.json").read_text(encoding="utf-8"))
@@ -42,7 +64,9 @@ def generate(directory, output):
         rows = {m: [source_row(i, m) for i in ids] for m in ("baseline", "react", "plan")}
         rows.update({m: read_runs(directory, ids, m, "main") for m in config["methods"]})
         details = {m: {"passed": sum(r["passed"] for r in rs), "count": len(rs),
-            "outcomes": dict(Counter(classification(r) for r in rs)), "metrics": summary(rs)} for m, rs in rows.items()}
+            "outcomes": dict(Counter(classification(r) for r in rs)),
+            "residual_signals": dict(Counter(residual_signal(t,r) for t,r in zip(tasks,rs,strict=True))),
+            "metrics": summary(rs)} for m, rs in rows.items()}
         pairs = {}
         regressions = []
         lines += [f"## {cohort}：{len(ids)} 题", "",
@@ -77,7 +101,7 @@ def generate(directory, output):
             for task, row in zip(tasks, rows[method], strict=True):
                 flat.append({"id": row["id"], "cohort": cohort, "method": method,
                     "passed": row["passed"], "expected": task["expected"], "decision": row["decision"],
-                    "grade_reason": row["grade_reason"], "checks": row["checks"],
+                    "grade_reason": row["grade_reason"], "checks": row["checks"], "residual_signal": residual_signal(task,row),
                     "old_baseline_passed": source_row(row["id"], "baseline")["passed"],
                     "old_react_passed": source_row(row["id"], "react")["passed"],
                     "old_plan_passed": source_row(row["id"], "plan")["passed"]})
