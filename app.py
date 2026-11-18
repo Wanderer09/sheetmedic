@@ -17,7 +17,7 @@ from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
 from werkzeug.utils import secure_filename
 
 from repair import DEFAULT_MODEL, ChatAPI, ModelError, Request, project_key
-from scoped_repair import ScopedRepairSession
+from application_repair import ApplicationRepairSession
 from uploads import MAX_COLUMNS, MAX_ROWS, MAX_UPLOAD, UploadError, validate_workbook
 from workbooks import PROJECT_ROOT, calculation_engine, temporary_workdir
 
@@ -122,7 +122,7 @@ def repair_workbook(data, sheet, cell, question, related, history, allow_write, 
             book.close()
         with calculation_engine(engine_name, soffice) as engine:
             before, = engine.calculate(source, [(sheet, cell)])
-            repair = ScopedRepairSession(
+            repair = ApplicationRepairSession(
                 Request(question, source, sheet, cell, before.error or "No formula error in the current sheet."),
                 engine, scratch, read_sheets=related, follow_ups=history, allow_write=allow_write,
             )
@@ -240,7 +240,7 @@ def create_app(settings=None):
         ][-4:]
 
         def make_api():
-            return ChatAPI(app.config["MODEL_BASE"], app.config["MODEL"], project_key(), 0.2, 600)
+            return ChatAPI(app.config["MODEL_BASE"], app.config["MODEL"], project_key(), 0.2, 1400)
 
         try:
             data, turn = repair_workbook(
