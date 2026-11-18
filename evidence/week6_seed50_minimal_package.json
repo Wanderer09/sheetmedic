@@ -1,0 +1,22 @@
+{
+  "archive": "../SheetMedic_Week6_Submit.zip",
+  "archive_bytes": 299753,
+  "archive_sha256": "9b99759f27ad25ac57cb82ed949f9d6e1d77f8fa908ec82f25f908438153526d",
+  "top_level_files": [
+    "eval.py",
+    "failure.md",
+    "results.md",
+    "tasks.jsonl"
+  ],
+  "top_level_folders": [
+    "eval_scripts"
+  ],
+  "archive_file_count": 26,
+  "input_workbooks": 50,
+  "evaluation_code_unchanged": true,
+  "offline_input_check": "Inputs checked: 50 tasks, 3 edge cases, 2 unanswerable; evaluation code unchanged.",
+  "report_reproduced_from_original_records": true,
+  "metrics_unchanged": true,
+  "full_run_logs_included": false,
+  "output_workbooks_included": false
+}
