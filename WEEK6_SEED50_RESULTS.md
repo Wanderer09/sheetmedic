@@ -1,5 +1,7 @@
 # SheetMedic Evaluation Results
 
+Team: Steven Wang (NetID: zywang26); Cris Liang (NetID: lb5601146)
+
 We selected 50 tasks after reviewing the earlier results on 57 executable FoRepBench seed cases. Two tasks were adapted by removing necessary inputs. The set contains 45 regular tasks, three edge cases and two unanswerable tasks. These scores describe this selected course set.
 
 All methods use GPT-6.1 Sol (medium reasoning) and LibreOffice 26.2.4.2. ReAct is our main agent; Plan is an additional variant. Baseline makes one model call. Agents can make up to 10 calls per task, with a 120-second limit.

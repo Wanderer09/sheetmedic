@@ -42,6 +42,7 @@ def generate(task_file,run_dir):
     write_json(root/"evidence/week6_seed50_failure.json",excerpt)
     (root/"failure.md").write_text(FAILURE+"\n",encoding="utf-8",newline="\n")
     lines=["# SheetMedic Evaluation Results", "",
+        "Team: Steven Wang (NetID: zywang26); Cris Liang (NetID: lb5601146)", "",
         "We selected 50 tasks after reviewing the earlier results on 57 executable FoRepBench seed cases. "
         "Two tasks were adapted by removing necessary inputs. The set contains 45 regular tasks, three edge cases "
         "and two unanswerable tasks. These scores describe this selected course set.", "",

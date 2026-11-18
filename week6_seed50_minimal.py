@@ -157,9 +157,11 @@ def run_checked(arguments, directory):
     return result.stdout
 
 
-def export(source, destination):
+def export(source, destination, archive_name=None):
     source, destination = source.resolve(), destination.resolve()
-    archive = destination.with_suffix(".zip")
+    if archive_name and (Path(archive_name).name != archive_name or not archive_name.endswith(".zip")):
+        raise ValueError("Archive name must be a ZIP filename")
+    archive = destination.parent / archive_name if archive_name else destination.with_suffix(".zip")
     if destination.exists() or archive.exists():
         raise ValueError("Choose a new destination to preserve existing submissions")
     scripts = destination / "eval_scripts"
@@ -229,7 +231,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--archive-name", help="ZIP filename, for example Name_NetID.zip")
     args = parser.parse_args()
-    result = export(args.source, args.destination)
+    result = export(args.source, args.destination, args.archive_name)
     (ROOT / "evidence/week6_seed50_minimal_package.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(result))

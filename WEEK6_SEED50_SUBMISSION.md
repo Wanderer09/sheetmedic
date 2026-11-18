@@ -1,6 +1,6 @@
 # Week 6 submission
 
-The upload is `../SheetMedic_Week6_Submit.zip` (about 300 KB), with an extracted copy in `../SheetMedic_Week6_Submit/`:
+The upload is `../Steven_Wang_zywang26_Cris_Liang_lb5601146.zip` (about 300 KB), with an extracted copy in `../SheetMedic_Week6_Submit/`:
 
 ```text
 tasks.jsonl
@@ -11,6 +11,8 @@ eval_scripts/
 ```
 
 `eval.py` is the entry point. `eval_scripts/` contains the evaluation code, requirements, brief instructions, one failure trace, configuration and the 50 input workbooks in `inputs.zip`. Full model logs and output workbooks are omitted. The scripts extract the inputs when needed.
+
+The results report lists both team members: Steven Wang (NetID: zywang26) and Cris Liang (NetID: lb5601146).
 
 The full archive, `../SheetMedic_Week6_Seed50_Submission.zip`, remains available locally with the original logs and output workbooks. The earlier Week 6 archives and official seed/synthetic evaluation records are preserved.
 

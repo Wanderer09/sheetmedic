@@ -1,7 +1,7 @@
 {
-  "archive": "../SheetMedic_Week6_Submit.zip",
-  "archive_bytes": 299753,
-  "archive_sha256": "9b99759f27ad25ac57cb82ed949f9d6e1d77f8fa908ec82f25f908438153526d",
+  "archive": "../Steven_Wang_zywang26_Cris_Liang_lb5601146.zip",
+  "archive_bytes": 299852,
+  "archive_sha256": "e4f662792e8226b6f9be66fc9ba508f7ba8c88bbb35070c77e8055a19c76c7e0",
   "top_level_files": [
     "eval.py",
     "failure.md",
@@ -18,5 +18,15 @@
   "report_reproduced_from_original_records": true,
   "metrics_unchanged": true,
   "full_run_logs_included": false,
-  "output_workbooks_included": false
+  "output_workbooks_included": false,
+  "team": [
+    {
+      "name": "Steven Wang",
+      "netid": "zywang26"
+    },
+    {
+      "name": "Cris Liang",
+      "netid": "lb5601146"
+    }
+  ]
 }
