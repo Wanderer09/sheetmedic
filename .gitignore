@@ -15,5 +15,7 @@ presentation_tasks.jsonl
 final_tasks.jsonl
 challenge_dev.jsonl
 challenge_holdout.jsonl
+official_seed_tasks.jsonl
+official_synthetic_tasks.jsonl
 *_tasks_libreoffice.jsonl
 ~$*
