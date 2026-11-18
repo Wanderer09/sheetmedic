@@ -57,3 +57,28 @@
 冻结版本的开发结果见 [第三轮](AGENT_V3_DEV_03_RESULTS.md)：种子 ReAct/plan 为 17/24、14/24，合成为 15/24、16/24；同策略 baseline 为 13/24、15/24。原先耗尽预算的 seed 048 在 ReAct 中通过分项计算得到修复。此次不是从各轮逐题挑选最好答案：完整评测只使用第三轮版本，复用其中全部 144 条方法记录，其余 209 题三种方法各运行一次。
 
 完整评测目录为 `runs/agent-v3-full-01`。复用记录与来源哈希保存在该目录的 `warm_start.json`，实现快照保存在 `implementation/`。完成后由 `agent_v3_verify.py` 核对全部 771 条记录、原输入、原评分器、模型实际返回公式和 Week 6 提交包未变，并重放保存的执行值评分；该验证不调用模型。
+
+## 完整结果
+
+| 方案 | seed，57 题 | synthetic，200 题 |
+| --- | ---: | ---: |
+| 原 baseline | 33/57（57.9%） | 20/200（10.0%） |
+| 原 ReAct | 31/57（54.4%） | 14/200（7.0%） |
+| 原 plan | 28/57（49.1%） | 14/200（7.0%） |
+| 同策略单次 baseline | 36/57（63.2%） | 113/200（56.5%） |
+| 新 ReAct | 40/57（70.2%） | 111/200（55.5%） |
+| 新 plan | 37/57（64.9%） | 119/200（59.5%） |
+
+两种 agent 均高于原版和原 baseline。对照同策略 baseline 后，额外收益小得多：ReAct 在 seed 净增四题，在合成集净减两题；plan 分别净增一题和六题。大部分提升来自修复策略，不能全部归因于工具或规划。完整指标和配对明细见 [完整报告](AGENT_V3_FULL_RESULTS.md)，具体失败原因见 [失败复盘](AGENT_V3_FAILURE_REVIEW.md)。
+
+最终版本的两阶段采集共 1,471.6 秒，约 24.5 分钟，不含两次早期开发试验及中间分析时间。其中补跑 209 题耗时 970.2 秒。最终核验通过：771 条新方案记录，原输入和评分器未变，原始结果和提交包未变；21 项相关测试全部通过，包含真实 LibreOffice 的应用和分项计算检查。模型实际返回均为 GPT-6.1 Sol；无响应和截断记录保留在结果中。
+
+已有记录可在不调用模型的情况下复查：
+
+```powershell
+. .\Use-ProjectStorage.ps1
+python agent_v3_report.py --run runs/agent-v3-full-01 --out AGENT_V3_FULL_RESULTS.md
+python agent_v3_verify.py --run runs/agent-v3-full-01
+```
+
+如需重新调用模型完整运行，设置项目自己的 `SHEETMEDIC_API_KEY_FILE`，为 `agent_v3_eval.py --scope full` 指定新的 `--out` 和 H 盘便携版 `--soffice`。本地 Web 后端使用 `ApplicationRepairSession`，保留原应用的单元格范围检查。

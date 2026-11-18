@@ -1,0 +1,34 @@
+{
+  "complete": true,
+  "original_inputs_and_grader_unchanged": true,
+  "original_records_unchanged": true,
+  "current_code_matches_run_snapshot": true,
+  "records_checked": 771,
+  "stored_grades_replayed_without_model_or_engine": true,
+  "passed_formulas_match_model_final_outputs": true,
+  "scores": {
+    "policy_baseline": {
+      "seed": 36,
+      "synthetic200": 113
+    },
+    "react_v3": {
+      "seed": 40,
+      "synthetic200": 111
+    },
+    "plan_v3": {
+      "seed": 37,
+      "synthetic200": 119
+    }
+  },
+  "actual_models": {
+    "gpt-6.1-sol": 2486,
+    "no_response": 1
+  },
+  "response_statuses": {
+    "completed": 2485,
+    "no_response": 1,
+    "incomplete": 1
+  },
+  "unique_model_responses": 2486,
+  "submission_archive_unchanged": true
+}

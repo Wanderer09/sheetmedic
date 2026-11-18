@@ -118,11 +118,19 @@ def generate(directory, output):
         "没有修改参考答案或将澄清算作修复成功。参考答案与文字需求冲突、未指定的 fallback 与 oracle 不同，仍可能导致失败。", "",
         "这些题的旧结果已用于分析和开发，因此新分数用于衡量这批任务上的改进。"
         "种子集与合成集分别统计；合成题范围仍是原先固定的 200 题。", "",
+        "失败题和服务错误均计入准确率、轮数及延迟；token 均值使用有完整用量的记录，覆盖数见表。"
+        "每题每方案只保留一次本版本运行，没有计算重复运行的 pass@3。", "",
         f"本次运行耗时 {complete['elapsed_s']:.1f} 秒。响应模型：{dict(models)}；状态：{dict(statuses)}。", ""]
+    if config["scope"] == "full":
+        selection = json.loads((ROOT / "evidence/official_synthetic200_selection.json").read_text(encoding="utf-8"))
+        div0 = selection["selected_error_counts"].get("#DIV/0!", 0)
+        lines += [f"原固定合成子集有 {div0}/200 题标注为除零错误，错误处理策略对总分影响较大；"
+            "本次结果不是所有公式错误的均衡表现，也不是全部 618 道合成题的评测。", ""]
     if (directory / "warm_start.json").exists():
         warm = json.loads((directory / "warm_start.json").read_text(encoding="utf-8"))
         audit["warm_start_records"] = len(warm["records"])
         lines += [f"其中 {len(warm['records'])} 条记录复用相同版本的开发集运行；开发集单独耗时 {warm['source_elapsed_s']:.1f} 秒。"
+            f"本版本两阶段采集合计 {complete['elapsed_s']+warm['source_elapsed_s']:.1f} 秒（不含中间人工分析时间）。"
             "所有 257 题均计分；没有按结果替换记录。", ""]
     output.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     write_json(output.with_suffix(".json"), audit)

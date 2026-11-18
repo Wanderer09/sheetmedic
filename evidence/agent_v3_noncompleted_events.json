@@ -1,0 +1,25 @@
+{
+  "events": [
+    {
+      "id": "official_seed_048",
+      "method": "plan_v3",
+      "turn": 10,
+      "status": "no_response",
+      "details": null,
+      "final_status": "error",
+      "final_passed": false
+    },
+    {
+      "id": "official_seed_054",
+      "method": "plan_v3",
+      "turn": 4,
+      "status": "incomplete",
+      "details": {
+        "reason": "max_output_tokens"
+      },
+      "final_status": "repair",
+      "final_passed": true
+    }
+  ],
+  "retained_in_scores": true
+}
