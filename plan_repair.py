@@ -75,13 +75,14 @@ class PlannedRepairSession(ScopedRepairSession):
             return result
         return super().tool(name, args)
 
-    def resolve(self, api, target_path, *, max_turns=6, max_seconds=60, system_prompt=EXECUTE_PROMPT):
+    def resolve(self, api, target_path, *, max_turns=6, max_seconds=60, system_prompt=EXECUTE_PROMPT,
+                tools=None, plan_prompt=PLAN_PROMPT):
         started = time.monotonic()
         first = {"kind": "model", "turn": 1, "stage": "plan"}
         trace = [first]
         try:
             result, usage = api.call(
-                [{"role": "system", "content": PLAN_PROMPT},
+                [{"role": "system", "content": plan_prompt},
                  {"role": "user", "content": self.prompt(False)}],
                 None, max_seconds, trace,
             )
@@ -102,7 +103,7 @@ class PlannedRepairSession(ScopedRepairSession):
                                  target_path, trace)
         steps = []
         decision = run_repair(self, "agent", api, max_turns - 1, remaining, steps,
-                              system_prompt=system_prompt, tools=[*TOOLS, REVISE_PLAN])
+                              system_prompt=system_prompt, tools=tools or [*TOOLS, REVISE_PLAN])
         for event in steps:
             if "turn" in event:
                 event["turn"] += 1

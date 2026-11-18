@@ -20,6 +20,7 @@ from plan_repair import PlannedRepairSession
 from repair import DEFAULT_MODEL, ChatAPI, Decision, ModelError, RepairSession, Request, project_key, run_repair
 from scoped_repair import ScopedRepairSession
 from sheetagent_adapter import SheetAgentSession, upstream_prompts
+from verified_repair import VerifiedPlannedSession, VerifiedRepairSession
 from workbooks import calculation_engine, same_value, set_literal, snapshot, temporary_workdir
 
 
@@ -27,7 +28,8 @@ AGENT_MAIN = ("agent", "main")
 BASELINE_MAIN = ("baseline", "main")
 REPEATS = [("agent", f"repeat{i}") for i in range(1, 4)]
 FINAL_METHODS = ("baseline", "scoped", "planned", "sheetagent")
-SESSIONS = {"scoped": ScopedRepairSession, "planned": PlannedRepairSession, "sheetagent": SheetAgentSession}
+SESSIONS = {"scoped": ScopedRepairSession, "planned": PlannedRepairSession, "sheetagent": SheetAgentSession,
+            "react_v2": VerifiedRepairSession, "plan_v2": VerifiedPlannedSession}
 
 
 def load_tasks(path):
@@ -75,7 +77,8 @@ def grade(task, decision, source, output, visible, engine, scratch):
     for index, check in enumerate(task["checks"], start=1):
         hidden = load_workbook(output)
         for address, value in check["edits"].items():
-            set_literal(hidden[task["sheet"]], address, value)
+            name, sep, cell = address.rpartition("!")
+            set_literal(hidden[name if sep else task["sheet"]], cell if sep else address, value)
         path = scratch / f"hidden_{index}.xlsx"
         hidden.save(path)
         hidden.close()
@@ -100,7 +103,8 @@ def execute(task, task_dir, method, phase, api, engine, limits, run_dir):
         output = run_dir / "workbooks" / method / phase / f"{task['id']}.xlsx"
         visible = None
         if method in SESSIONS:
-            session = SESSIONS[method](request, engine, directory)
+            options = {"read_sheets": task.get("read_sheets", ())} if method != "sheetagent" else {}
+            session = SESSIONS[method](request, engine, directory, **options)
             try:
                 output.parent.mkdir(parents=True, exist_ok=True)
                 decision, visible, events = session.resolve(
@@ -145,7 +149,7 @@ def execute(task, task_dir, method, phase, api, engine, limits, run_dir):
 def write_json(path, contents):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(contents, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
+    tmp.write_text(json.dumps(contents, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8", newline="\n")
     tmp.replace(path)
 
 
@@ -158,7 +162,7 @@ def task_fingerprint(path, tasks):
 
 def implementation_fingerprint():
     digest = hashlib.sha256()
-    for filename in ("eval.py", "repair.py", "workbooks.py", "scoped_repair.py",
+    for filename in ("eval.py", "repair.py", "workbooks.py", "scoped_repair.py", "verified_repair.py",
                      "plan_repair.py", "sheetagent_adapter.py", "libreoffice_bridge.py"):
         digest.update(Path(__file__).with_name(filename).read_bytes())
     return digest.hexdigest()

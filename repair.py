@@ -10,7 +10,7 @@ import time
 import httpx
 from openpyxl import load_workbook
 
-from workbooks import check_formula, iter_visible_rows, visible_context, xlsx_formula
+from workbooks import FUNCTIONS, check_formula, iter_visible_rows, visible_context, xlsx_formula
 
 
 DEFAULT_MODEL = "gpt-6.1-sol"
@@ -234,6 +234,8 @@ class RepairSession:
                 "target_cell": self.request.cell, "broken_formula": self.target.value,
                 "reported_error": self.request.runtime_error}
         data["worksheet_ranges"] = {sheet.title: sheet.calculate_dimension() for sheet in self.book.worksheets}
+        data["calculation_engine"] = self.engine.version
+        data["supported_functions"] = sorted(FUNCTIONS)
         if baseline:
             data["visible_workbook"] = visible_context(self.book)
         return json.dumps(data, ensure_ascii=False, default=str)
@@ -264,7 +266,7 @@ class RepairSession:
     def materialize(self, decision, destination):
         if decision.status == "repair":
             self.save_formula(xlsx_formula(decision.formula), destination)
-            result, = self.engine.calculate(destination, [(self.request.sheet, self.request.cell)], save=True)
+            result, = self.engine.calculate(destination, [(self.request.sheet, self.request.cell)])
             return result.as_dict()
         shutil.copyfile(self.request.workbook, destination)
         return None
@@ -295,9 +297,21 @@ def run_repair(session, method, api, max_turns, max_seconds, trace, *, system_pr
         event.update(usage=usage, content=content, tool_calls=calls, api=message.get("_api_metadata"))
         if not calls:
             try:
-                return parse_decision(content)
+                decision = parse_decision(content)
+                if not baseline and hasattr(session, "validate_decision"):
+                    session.validate_decision(decision)
+                return decision
             except (TypeError, ValueError, AttributeError) as exc:
-                return Decision("invalid", reason=str(exc))
+                if baseline or turn == limit or not hasattr(session, "validate_decision"):
+                    return Decision("invalid", reason=str(exc))
+                trace.append({"kind": "feedback", "turn": turn, "error": str(exc)})
+                assistant = {"role": "assistant", "content": content}
+                if "_response_output" in message:
+                    assistant["_response_output"] = message["_response_output"]
+                messages.extend([assistant, {"role": "user", "content":
+                    "The proposed final decision was not accepted: " + str(exc) +
+                    " Continue checking within the remaining budget; no grader or reference answer was consulted."}])
+                continue
         if baseline or turn == limit:
             return Decision("invalid", reason="Tool calls unavailable on this turn.")
         assistant = {"role": "assistant", "content": content, "tool_calls": calls}

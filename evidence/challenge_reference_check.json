@@ -1,0 +1,222 @@
+{
+  "engine": "LibreOffice 26.2.4.2 0229ac93fcf0d7cbc6376066c6f35021cef002dc (persistent UNO)",
+  "tasks": [
+    {
+      "id": "ch_money_0",
+      "split": "dev",
+      "checks": 4,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_money_1",
+      "split": "dev",
+      "checks": 4,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_money_2",
+      "split": "holdout",
+      "checks": 4,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_money_3",
+      "split": "holdout",
+      "checks": 4,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_money_4",
+      "split": "holdout",
+      "checks": 4,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_money_5",
+      "split": "holdout",
+      "checks": 4,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_tiers_0",
+      "split": "dev",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_tiers_1",
+      "split": "dev",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_tiers_2",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_tiers_3",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_tiers_4",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_tiers_5",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_overnight_0",
+      "split": "dev",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_overnight_1",
+      "split": "dev",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_overnight_2",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_overnight_3",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_overnight_4",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_overnight_5",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_fx_0",
+      "split": "dev",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_fx_1",
+      "split": "dev",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_fx_2",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_fx_3",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_fx_4",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_fx_5",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_weighted_0",
+      "split": "dev",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_weighted_1",
+      "split": "dev",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_weighted_2",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_weighted_3",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_weighted_4",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_weighted_5",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_effective_0",
+      "split": "dev",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_effective_1",
+      "split": "dev",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_effective_2",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_effective_3",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_effective_4",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    },
+    {
+      "id": "ch_effective_5",
+      "split": "holdout",
+      "checks": 5,
+      "reference_verified": true
+    }
+  ],
+  "builder_sha256": "31765cec5cf382545151528d5f1be2dabef9a51260cb5df0671edd7ac9a2af73"
+}
