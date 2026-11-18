@@ -1,6 +1,7 @@
 from io import BytesIO
 import json
 import os
+import hashlib
 from pathlib import Path
 import unittest
 
@@ -33,6 +34,28 @@ class ApplicationTests(unittest.TestCase):
                 self.assertFalse({"expected", "reference_formula", "checks"} & prompt.keys())
             finally:
                 session.book.close()
+
+    @unittest.skipUnless(os.environ.get("SHEETMEDIC_TEST_SOFFICE"), "Set the local LibreOffice test path")
+    def test_calculation_components_use_engine_without_modifying_inputs(self):
+        from workbooks import calculation_engine
+        with temporary_workdir("component-integration-test") as directory:
+            root = Path(directory); source = root / "input.xlsx"
+            book = Workbook();book.active.title = "Sheet1"
+            book.active["A1"] = 10;book.active["A2"] = 20
+            book.active["B1"] = 0;book.active["B2"] = 0
+            book.active["D1"] = "=SUM(A1:A2)/SUM(B1:B2)"
+            book.save(source);book.close()
+            before = hashlib.sha256(source.read_bytes()).hexdigest()
+            with calculation_engine("libreoffice", os.environ["SHEETMEDIC_TEST_SOFFICE"]) as engine:
+                s = ApplicationRepairSession(Request("Repair", source, "Sheet1", "D1", "#DIV/0!"), engine, root)
+                try:
+                    value = s.tool("inspect_calculation", {"expression": "=SUM(A1:A2)", "purpose": "Calculate the numerator"})
+                    self.assertEqual(value["value"], 30)
+                    with self.assertRaises(ValueError):
+                        s.tool("inspect_calculation", {"expression": "=SUM(A1:A2)/SUM(B1:B2)", "purpose": "Whole formula is not a component"})
+                finally:
+                    s.book.close()
+            self.assertEqual(before, hashlib.sha256(source.read_bytes()).hexdigest())
 
     @unittest.skipUnless(os.environ.get("SHEETMEDIC_TEST_SOFFICE"), "Set the local LibreOffice test path")
     def test_local_app_uses_predicted_output_tool_and_saves_only_formula(self):

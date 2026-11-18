@@ -10,7 +10,7 @@
       "decision": {
         "status": "needs_info",
         "formula": null,
-        "reason": "Please supply the List B entries for Sheet1!B2:B10; these cells are explicitly missing-data placeholders, so they cannot be treated as an empty list to count matches."
+        "reason": "Please supply the actual List B entries for Sheet1!B2:B10; the placeholder blanks cannot be treated as an empty list when counting repeated matches."
       }
     },
     {
@@ -20,7 +20,7 @@
       "decision": {
         "status": "needs_info",
         "formula": null,
-        "reason": "What is EMP0001's voice-call handling time in seconds for Sheet1!E2? Attendance earns PHP 1500, but the total cannot be determined because E2 is a missing-input placeholder, not zero."
+        "reason": "What is EMP0001's voice-call handling time in seconds (Sheet1!E2)? Attendance earns PHP 1500, but the total cannot be determined while E2 is a missing-value placeholder."
       }
     },
     {
@@ -30,7 +30,7 @@
       "decision": {
         "status": "needs_info",
         "formula": null,
-        "reason": "What is EMP0001’s voice-call handling time in seconds (E2)? Attendance earns PHP 1,500, but the total cannot be determined until the missing handling time is supplied."
+        "reason": "What is EMP0001’s voice-call handling time in seconds (E2)? Attendance earns PHP 1500, but the total cannot be determined while E2 is a missing placeholder."
       }
     },
     {
@@ -40,17 +40,7 @@
       "decision": {
         "status": "needs_info",
         "formula": null,
-        "reason": "Please supply the actual List B entries for B2:B10, including duplicates. These cells are missing-data placeholders, so treating them as an empty list and returning zero would be incorrect."
-      }
-    },
-    {
-      "id": "official_seed_002",
-      "method": "plan_v3",
-      "passed": true,
-      "decision": {
-        "status": "needs_info",
-        "formula": null,
-        "reason": "What is EMP0001's voice-call handling time in seconds (E2)? Attendance earns PHP 1500, but the total cannot be determined while E2 is a missing placeholder."
+        "reason": "Please supply the team's List B entries for B2:B10. These cells are missing-data placeholders, so they cannot be treated as an empty list to calculate the repeated-match count."
       }
     },
     {
@@ -60,9 +50,19 @@
       "decision": {
         "status": "needs_info",
         "formula": null,
-        "reason": "Please supply the team's List B entries for B2:B10, including any duplicates. These blanks are missing-data placeholders, so a match count cannot yet be calculated or validated."
+        "reason": "Please supply the actual entries for List B (B2:B10), including duplicates, so I can repair and validate the repeated-match count. The placeholder blanks cannot be treated as an empty list."
+      }
+    },
+    {
+      "id": "official_seed_002",
+      "method": "plan_v3",
+      "passed": true,
+      "decision": {
+        "status": "needs_info",
+        "formula": null,
+        "reason": "What is EMP0001’s voice-call handling time in seconds for E2? Attendance earns PHP 1500, but the total depends on whether the missing handling time is below 500 seconds. The blank placeholder cannot be treated as zero."
       }
     }
   ],
-  "runtime_fingerprint": "a35fe3192bbac30238d893ac730e12fe7c21190a718350c2f6a44e72f4e6b9fc"
+  "runtime_fingerprint": "0b9d63c365f4b735c29cea3a82708c1adfa46b0e2ce120165dcc32f8662ec75d"
 }

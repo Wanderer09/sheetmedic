@@ -4,7 +4,7 @@ import unittest
 from openpyxl import Workbook, load_workbook
 
 from repair import Decision, Request
-from repair_first import RepairFirstPlannedSession, RepairFirstSession
+from repair_first import RepairFirstPlannedSession, RepairFirstSession, formula_components, normalized
 from workbooks import CellResult, temporary_workdir
 
 
@@ -19,6 +19,14 @@ class ArithmeticEngine:
 
 
 class RepairFirstTests(unittest.TestCase):
+    def test_component_calculator_excludes_whole_formula_and_preserves_text(self):
+        formula = '=SUM(A1:A4)/MAX(1,SUM(B1:B4))'
+        components = formula_components(formula)
+        self.assertIn(normalized('SUM(A1:A4)'), components)
+        self.assertIn(normalized('MAX(1,SUM(B1:B4))'), components)
+        self.assertNotIn(normalized(formula), components)
+        self.assertNotEqual(normalized('EXACT(A1,"Name")'), normalized('EXACT(A1,"NAME")'))
+
     def session(self, cls, root):
         path = root / "input.xlsx"
         book = Workbook()

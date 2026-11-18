@@ -9,7 +9,7 @@ from official_eval import OfficialCandidateMixin
 from plan_repair import PLAN_PROMPT, REVISE_PLAN, PlannedRepairSession
 from repair import BASELINE_PROMPT, Decision, RepairSession, TOOLS, function, run_repair
 from verified_repair import PROFILE, PROBE, VerifiedRepairSession
-from workbooks import same_value
+from workbooks import same_value, xlsx_formula
 
 
 REPAIR_POLICY = """
@@ -55,6 +55,11 @@ probe when a boundary or reference choice needs checking, within the turn budget
 Only submit the tested candidate. State any default assumption briefly in the reason.
 For text extraction, inspect variations in the examples, trim delimiter whitespace,
 and distinguish descriptive prefix text from the requested identifier.
+Use initial workbook data when sufficient; do not reread it routinely. For difficult
+arithmetic or date calculations, inspect_calculation can evaluate proper components
+of the original formula or a tested candidate. Use those component values to derive
+the expected total, rather than guessing calendar counts or copying the candidate's
+observed output as its own expectation.
 """
 
 TEST = function("test_formula", "Check a candidate against your independently predicted output on the current workbook.", {
@@ -62,13 +67,37 @@ TEST = function("test_formula", "Check a candidate against your independently pr
     "expected": {"type": ["string", "number", "boolean", "null"]},
     "explanation": {"type": "string", "description": "Derive the output from input cells and the intended calculation."},
 })
-REPAIR_TOOLS = [TOOLS[0], PROFILE, TEST, PROBE]
+COMPONENT = function("inspect_calculation", "Evaluate a proper function or parenthesized component of the broken formula or a candidate already tested; never consults a reference answer.", {
+    "expression": {"type": "string"},
+    "purpose": {"type": "string", "description": "What intermediate value do you need to derive the intended result?"},
+})
+REPAIR_TOOLS = [TOOLS[0], PROFILE, COMPONENT, TEST, PROBE]
+
+
+def normalized(expression):
+    return "".join(t.value if t.subtype == "TEXT" else t.value.upper().replace("$", "")
+        for t in Tokenizer(expression if expression.startswith("=") else "="+expression).items if t.type != "WSPACE")
+
+
+def formula_components(formula):
+    tokens = Tokenizer(formula).items
+    stack = []; found = set(); whole = normalized(formula)
+    for index, token in enumerate(tokens):
+        if token.type in ("FUNC", "PAREN") and token.subtype == "OPEN":
+            stack.append(index)
+        elif token.type in ("FUNC", "PAREN") and token.subtype == "CLOSE" and stack:
+            start = stack.pop()
+            expression = "".join(t.value for t in tokens[start:index+1])
+            if normalized(expression) != whole:
+                found.add(normalized(expression))
+    return found
 
 
 class RepairFirstSession(OfficialCandidateMixin, VerifiedRepairSession):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.predictions = {}
+        self.component_results = {}
 
     def prompt(self, baseline):
         data = json.loads(super().prompt(False))
@@ -110,9 +139,46 @@ class RepairFirstSession(OfficialCandidateMixin, VerifiedRepairSession):
             except (TypeError, ValueError):
                 continue
         data["formula_inputs"] = context
+        visible = {}; count = 0
+        for name in sorted(self.read_sheets):
+            rows = []
+            for row in self.book[name].iter_rows():
+                values = {c.coordinate: c.value for c in row if c.value is not None}
+                if values:
+                    rows.append(values); count += len(values)
+                if count > 200:
+                    break
+            visible[name] = rows
+            if count > 200:
+                break
+        if count <= 200:
+            data.pop("workbook_preview", None)
+            data.pop("formula_inputs", None)
+            data["visible_workbook"] = visible
         return json.dumps(data, ensure_ascii=False, default=str)
 
     def tool(self, name, args):
+        if name == "inspect_calculation":
+            expression = args["expression"]
+            expression = expression if expression.startswith("=") else "="+expression
+            if not isinstance(args.get("purpose"), str) or not args["purpose"].strip():
+                raise ValueError("Explain which intermediate value you need")
+            allowed = set()
+            for formula in (self.target.value, *self.trials):
+                try:
+                    allowed.update(formula_components(formula))
+                except Exception:
+                    continue
+            key = normalized(expression)
+            if key not in allowed:
+                raise ValueError("Choose a proper component of the broken formula or a candidate already tested")
+            self.check_candidate(expression)
+            if key not in self.component_results:
+                path = self.scratch / "component.xlsx"
+                self.save_formula(xlsx_formula(expression), path)
+                observed, = self.engine.calculate(path, [(self.request.sheet, self.request.cell)])
+                self.component_results[key] = observed.as_dict()
+            return {"expression": expression, **self.component_results[key]}
         if name != "test_formula":
             return super().tool(name, args)
         if not isinstance(args.get("explanation"), str) or not args["explanation"].strip():
