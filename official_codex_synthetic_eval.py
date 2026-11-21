@@ -13,7 +13,8 @@ import time
 from clarification_eval import ScriptedReActSession
 from clarification_replan_eval import ScriptedReplanSession
 from clarification_report import check_asks
-from codex_repair_backend import CodexServer, CodexTrial, CodexUnavailable, EFFORT, ENDPOINT, MODEL
+from codex_benchmark_transport import BenchmarkCodexServer
+from codex_repair_backend import CodexTrial, CodexUnavailable, EFFORT, ENDPOINT, MODEL
 from codex_synthetic_annotations import ANN_PATH, PILOT_INDICES, freeze
 from eval import SESSIONS, write_json
 from evidence_repair import EvidenceBaselineSession
@@ -32,10 +33,7 @@ PILOT_RUNNER_SHA256 = "96890772e38a7df26fac7abb73db7b67c555954eeb1b72acdf658e70d
 IDLE_SECONDS = 42
 
 
-class IdleBoundCodexServer(CodexServer):
-    def receive(self, deadline):
-        return super().receive(min(deadline, time.monotonic() + IDLE_SECONDS))
-
+class ReconnectingCodexServer(BenchmarkCodexServer):
     def request(self, method, params, deadline):
         try:
             return super().request(method, params, deadline)
@@ -83,42 +81,45 @@ def run_batch(jobs, args, engine):
         pending.put((job, 0))
     stop = Event()
 
-    def worker():
+    def worker(server):
         completed = 0
         try:
             while not stop.is_set():
-                with IdleBoundCodexServer(args.codex) as server:
-                    while not stop.is_set():
-                        try:
-                            job, retry = pending.get_nowait()
-                        except Empty:
-                            return completed, None
-                        number, task, method, path = job
-                        trial = CodexTrial(server)
-                        limits = argparse.Namespace(**{**vars(args), "out": record_directory(args.out, number)})
-                        row = execute_official(task, method, trial, engine, limits)
-                        error = trial.infrastructure_error
-                        if error:
-                            write_json(args.out / "interrupted" / f"run-{number}" / method / task["id"] /
-                                f"attempt-{time.time_ns()}.json", row)
-                            if retry < 2 and reconnectable(error):
-                                pending.put((job, retry + 1))
-                                break
-                            if not reconnectable(error):
-                                stop.set()
-                            return completed, error
-                        row["codex_thread_id"] = trial.thread_id
-                        write_json(path, row)
-                        completed += 1
-                        trial.close()
+                try:
+                    job, retry = pending.get_nowait()
+                except Empty:
+                    break
+                number, task, method, path = job
+                trial = CodexTrial(server)
+                limits = argparse.Namespace(**{**vars(args), "out": record_directory(args.out, number)})
+                row = execute_official(task, method, trial, engine, limits)
+                error = trial.infrastructure_error
+                if error:
+                    write_json(args.out / "interrupted" / f"run-{number}" / method / task["id"] /
+                        f"attempt-{time.time_ns()}.json", row)
+                    server.discard(trial.thread_id)
+                    if retry < 2 and reconnectable(error):
+                        pending.put((job, retry + 1))
+                        continue
+                    if not reconnectable(error):
+                        stop.set()
+                    return completed, error
+                row["codex_thread_id"] = trial.thread_id
+                write_json(path, row)
+                completed += 1
+                trial.close()
         except CodexUnavailable as error:
             if not reconnectable(str(error)):
                 stop.set()
             return completed, str(error)
         return completed, None
 
-    with ThreadPoolExecutor(max_workers=min(args.workers, len(jobs))) as pool:
-        results = [future.result() for future in [pool.submit(worker) for _ in range(min(args.workers, len(jobs)))]]
+    count = min(args.workers, len(jobs))
+    try:
+        with ReconnectingCodexServer(args.codex, IDLE_SECONDS) as server, ThreadPoolExecutor(max_workers=count) as pool:
+            results = list(pool.map(worker, [server] * count))
+    except CodexUnavailable as error:
+        return 0, str(error)
     completed = sum(n for n, _ in results)
     return completed, next((error for _, error in results if error), None) if completed < len(jobs) else None
 
@@ -249,6 +250,7 @@ def run(args):
         if not manifest.is_file():
             write_json(manifest, config)
         write_json(args.out / "transport.json", {"runner_sha256": hashes[Path(__file__).name],
+            "transport_sha256": file_hash(ROOT / "codex_benchmark_transport.py"),
             "idle_seconds": IDLE_SECONDS, "workers": args.workers, "batch_size": args.batch_size})
         for number in rounds:
             for start in range(0, len(tasks), args.batch_size):
