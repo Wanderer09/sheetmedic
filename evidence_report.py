@@ -65,6 +65,11 @@ def verify_records(out, tasks, rows, model):
                 assert matches == check["matched"]
                 passed = passed and matches
             assert passed == row["passed"], (task["id"], method)
+            if method != "evidence_baseline" and passed:
+                assert any(e["kind"] == "tool" and e["name"] == "test_formula"
+                    and e.get("arguments", {}).get("formula") == decision.formula
+                    and e.get("result", {}).get("matches_model_expectation")
+                    for e in row["trace"]), (task["id"], method, "Missing matched candidate trial")
     return dict(stats)
 
 
@@ -158,6 +163,28 @@ def generate(out, report_path):
             f"门槛结果为 **{'通过' if gate['passed'] else '未通过'}**。",
             f"ReAct 保留 {len(gate['react_retained_gains'])}/4 道上一轮新增成功题。"
             f"Plan 恢复 {len(gate['plan_recovered_clarifications'])}/3 道澄清回退题。", ""]
+    else:
+        baseline_passes = sum(r["passed"] for r in rows["evidence_baseline"])
+        criteria = {}
+        notes += ["## 验收对照", "",
+            "| 方案 | 比同策略 baseline 的准确率差值 | 简单题通过数（旧 → 新） | 简单题 p95（旧 → 新） | 达到准确率目标 | 达到简单题耗时目标 |",
+            "| --- | ---: | ---: | ---: | --- | --- |"]
+        for new, old in (("evidence_react", "intent_react"), ("evidence_plan", "intent_plan")):
+            gain = 100 * (sum(r["passed"] for r in rows[new]) - baseline_passes) / len(tasks)
+            before = sum(rows[old][i]["passed"] for i in simple)
+            after = sum(rows[new][i]["passed"] for i in simple)
+            p95_old = float(result["metrics"]["简单题"][old][3])
+            p95_new = float(result["metrics"]["简单题"][new][3])
+            meets_accuracy = gain >= 3
+            meets_latency = after >= before and p95_new <= 0.80 * p95_old
+            criteria[new] = {"accuracy_gain_pp": gain, "meets_accuracy": meets_accuracy,
+                "simple_before": before, "simple_after": after, "simple_p95_before_s": p95_old,
+                "simple_p95_after_s": p95_new, "meets_simple_latency": meets_latency}
+            notes.append(f"| {LABELS[new]} | {gain:+.2f} 个百分点 | {before} → {after} | "
+                f"{p95_old:.2f} → {p95_new:.2f} 秒 | {'是' if meets_accuracy else '否'} | "
+                f"{'是' if meets_latency else '否'} |")
+        result["validation_criteria"] = criteria
+        notes.append("")
     report_path.write_text("\n".join(notes), encoding="utf-8", newline="\n")
     write_json(report_path.with_suffix(".json"), result)
     print(json.dumps({"scope": result["scope"], "accuracy": {m: v[0] for m, v in result["metrics"][stage].items()},
