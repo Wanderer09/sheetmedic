@@ -1,0 +1,196 @@
+{
+  "development_count": 36,
+  "validation_locked_count": 96,
+  "validation_executed": 0,
+  "response_statuses": {
+    "completed": 305
+  },
+  "elapsed_s": 263.594,
+  "metrics": {
+    "全部开发题": {
+      "policy_baseline": [
+        "14/36 (38.9%)",
+        "1.00",
+        "5.25",
+        "14.95",
+        "1,744.9 (36/36 with usage)"
+      ],
+      "react_v3": [
+        "15/36 (41.7%)",
+        "3.81",
+        "13.51",
+        "27.89",
+        "11,299.4 (36/36 with usage)"
+      ],
+      "plan_v3": [
+        "16/36 (44.4%)",
+        "5.17",
+        "23.25",
+        "55.02",
+        "15,570.3 (35/36 with usage)"
+      ],
+      "intent_baseline": [
+        "15/36 (41.7%)",
+        "1.00",
+        "4.99",
+        "12.53",
+        "2,518.3 (36/36 with usage)"
+      ],
+      "intent_react": [
+        "18/36 (50.0%)",
+        "2.97",
+        "13.15",
+        "31.23",
+        "10,581.9 (36/36 with usage)"
+      ],
+      "intent_plan": [
+        "14/36 (38.9%)",
+        "4.50",
+        "20.06",
+        "35.62",
+        "16,344.3 (36/36 with usage)"
+      ]
+    },
+    "种子题": {
+      "policy_baseline": [
+        "6/18 (33.3%)",
+        "1.00",
+        "6.32",
+        "23.95",
+        "2,223.3 (18/18 with usage)"
+      ],
+      "react_v3": [
+        "10/18 (55.6%)",
+        "4.11",
+        "17.81",
+        "33.52",
+        "15,657.1 (18/18 with usage)"
+      ],
+      "plan_v3": [
+        "7/18 (38.9%)",
+        "5.67",
+        "30.49",
+        "122.25",
+        "22,378.1 (17/18 with usage)"
+      ],
+      "intent_baseline": [
+        "8/18 (44.4%)",
+        "1.00",
+        "6.33",
+        "12.75",
+        "3,216.8 (18/18 with usage)"
+      ],
+      "intent_react": [
+        "10/18 (55.6%)",
+        "3.33",
+        "17.76",
+        "51.75",
+        "14,621.2 (18/18 with usage)"
+      ],
+      "intent_plan": [
+        "7/18 (38.9%)",
+        "4.61",
+        "24.17",
+        "82.72",
+        "21,600.2 (18/18 with usage)"
+      ]
+    },
+    "合成题": {
+      "policy_baseline": [
+        "8/18 (44.4%)",
+        "1.00",
+        "4.18",
+        "10.09",
+        "1,266.6 (18/18 with usage)"
+      ],
+      "react_v3": [
+        "5/18 (27.8%)",
+        "3.50",
+        "9.22",
+        "21.86",
+        "6,941.6 (18/18 with usage)"
+      ],
+      "plan_v3": [
+        "9/18 (50.0%)",
+        "4.67",
+        "16.00",
+        "55.02",
+        "9,140.8 (18/18 with usage)"
+      ],
+      "intent_baseline": [
+        "7/18 (38.9%)",
+        "1.00",
+        "3.64",
+        "6.58",
+        "1,819.8 (18/18 with usage)"
+      ],
+      "intent_react": [
+        "8/18 (44.4%)",
+        "2.61",
+        "8.54",
+        "12.91",
+        "6,542.6 (18/18 with usage)"
+      ],
+      "intent_plan": [
+        "7/18 (38.9%)",
+        "4.39",
+        "15.95",
+        "26.83",
+        "11,088.5 (18/18 with usage)"
+      ]
+    }
+  },
+  "comparisons": {
+    "intent_react/react_v3": {
+      "gains": [
+        "official_seed_028",
+        "official_synthetic_159",
+        "official_synthetic_174",
+        "official_synthetic_268"
+      ],
+      "regressions": [
+        "official_seed_048"
+      ]
+    },
+    "intent_plan/plan_v3": {
+      "gains": [
+        "official_seed_028",
+        "official_seed_005",
+        "official_synthetic_159",
+        "official_synthetic_476"
+      ],
+      "regressions": [
+        "official_seed_054",
+        "official_seed_043",
+        "official_synthetic_067",
+        "official_synthetic_418",
+        "official_synthetic_493",
+        "official_synthetic_558"
+      ]
+    },
+    "intent_react/intent_baseline": {
+      "gains": [
+        "official_seed_014",
+        "official_seed_020",
+        "official_seed_043",
+        "official_synthetic_268"
+      ],
+      "regressions": [
+        "official_seed_048"
+      ]
+    },
+    "intent_plan/intent_baseline": {
+      "gains": [
+        "official_seed_014",
+        "official_seed_020",
+        "official_synthetic_268"
+      ],
+      "regressions": [
+        "official_seed_048",
+        "official_seed_054",
+        "official_seed_001",
+        "official_synthetic_558"
+      ]
+    }
+  }
+}
