@@ -18,6 +18,7 @@ LABELS = {"evidence_baseline": "单次 baseline", "interactive_react": "ReAct ·
           "interactive_replan": "Replan · 按需问用户"}
 GROUP_LABELS = {"all": "全部", "clear": "明确", "clarify": "需澄清"}
 COHORT_LABELS = {"all": "合计", "seed": "Seed", "synthetic": "合成 200"}
+RETROSPECTIVE_TASKS = Path(__file__).resolve().parent / "evidence/official_interactive_retrospective_200.csv"
 
 
 def load_results(out, tasks, annotations, exclusions):
@@ -82,6 +83,30 @@ def bucket_rows(records, ids):
     }
 
 
+def result_columns(values):
+    accuracy, *costs = values["summary"]
+    count = values["count"]
+    return [accuracy, shown_count(values["pass_at_3"], count), shown_count(values["pass_all_3"], count),
+            str(len(values["flips"])), *costs]
+
+
+def retrospective_summary(tasks, records):
+    with RETROSPECTIVE_TASKS.open(encoding="utf-8", newline="") as stream:
+        subset = list(csv.DictReader(stream))
+    ids = [row["id"] for row in subset]
+    by_id = {task["id"]: task for task in tasks}
+    if len(ids) != 200 or len(set(ids)) != 200 or not set(ids) <= by_id.keys():
+        raise ValueError("Expected 200 distinct official tasks in the retrospective subset")
+    for row in subset:
+        for method in METHODS:
+            outcomes = "".join("P" if run["passed"] else "F" for run in records[method][row["id"]])
+            if outcomes != row[f"{method}_outcomes"]:
+                raise ValueError(f"Subset outcome differs from the saved runs on {row['id']} for {method}")
+    return {"task_csv_sha256": file_hash(RETROSPECTIVE_TASKS),
+        "cohorts": dict(Counter(by_id[task_id]["cohort"] for task_id in ids)),
+        "methods": {method: bucket_rows(records[method], ids) for method in METHODS}}
+
+
 def write_task_table(path, tasks, annotations, exclusions, records):
     fields = ["id", "cohort", "type", "has_reply", "reference_conflict", "exclusion_reason"]
     for method in METHODS:
@@ -137,11 +162,19 @@ def generate(out, markdown, evidence, task_csv):
             metrics = {method: bucket_rows(records[method], ids) for method in METHODS}
             buckets[cohort][kind] = metrics
             for method, values in metrics.items():
-                accuracy, *costs = values["summary"]
-                columns = [COHORT_LABELS[cohort], GROUP_LABELS[kind], LABELS[method], accuracy,
-                    shown_count(values["pass_at_3"], len(ids)), shown_count(values["pass_all_3"], len(ids)),
-                    str(len(values["flips"])), *costs]
+                columns = [COHORT_LABELS[cohort], GROUP_LABELS[kind], LABELS[method], *result_columns(values)]
                 lines.append("| " + " | ".join(columns) + " |")
+
+    subset = retrospective_summary(tasks, records)
+    lines.extend(["", "## 200 题回顾性子集", "",
+        f"这 200 题包含 {subset['cohorts']['seed']} 道 seed 和 {subset['cohorts']['synthetic']} 道合成题。"
+        "准确率和成本取已有首轮，pass@3 和 pass^3 取已有三轮。下表描述这 200 题的结果。"
+        f"[逐题清单](evidence/{RETROSPECTIVE_TASKS.name})", "",
+        "| 方法 | 准确率 | pass@3 | pass^3 | 翻转题 | 平均轮数 | 平均秒数 | p95 秒 | 平均 tokens |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"])
+    for method, values in subset["methods"].items():
+        lines.append("| " + " | ".join([LABELS[method], *result_columns(values)]) + " |")
+
     lines.extend(["", "## 首轮交互和逐题对照", "",
         f"评测前固定的标签中，有 {scripts} 道题提供了可用的脚本回复。"
         "收到回复并通过只统计完整的提问、回复和修复链路。明确题被问时不会提供额外事实。", "",
@@ -189,7 +222,7 @@ def generate(out, markdown, evidence, task_csv):
         "api_errors": [{"method": method, "reason": reason, "turns": n} for (method, reason), n in api_errors.items()],
         "transport_errors": [{"method": method, "reason": reason, "attempts": n}
                              for (method, reason), n in transport_retries.items()],
-        "buckets": buckets, "paired": paired})
+        "buckets": buckets, "paired": paired, "retrospective_200": subset})
     markdown.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 

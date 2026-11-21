@@ -1422,5 +1422,109 @@
         ]
       }
     }
+  },
+  "retrospective_200": {
+    "task_csv_sha256": "46d8c0905818bf1a9b12e572ae2ee24ba210c69ead985f261b4fc54715bbf58d",
+    "cohorts": {
+      "seed": 44,
+      "synthetic": 156
+    },
+    "methods": {
+      "evidence_baseline": {
+        "count": 200,
+        "correct": 106,
+        "pass_at_3": 108,
+        "pass_all_3": 106,
+        "flips": {
+          "official_synthetic_267": "FPF",
+          "official_synthetic_268": "FPP"
+        },
+        "summary": [
+          "106/200 (53.0%)",
+          "1.00",
+          "3.74",
+          "9.23",
+          "2,212.6 (200/200 with usage)"
+        ],
+        "asked": 0,
+        "answered": 0,
+        "answered_and_passed": 0,
+        "status_counts": {
+          "repair": 191,
+          "invalid": 1,
+          "needs_info": 8
+        }
+      },
+      "interactive_react": {
+        "count": 200,
+        "correct": 118,
+        "pass_at_3": 122,
+        "pass_all_3": 111,
+        "flips": {
+          "official_seed_033": "PFP",
+          "official_seed_043": "PPF",
+          "official_synthetic_291": "FPF",
+          "official_synthetic_563": "FPF",
+          "official_synthetic_398": "PFF",
+          "official_synthetic_546": "FFP",
+          "official_synthetic_479": "FPP",
+          "official_synthetic_336": "PFF",
+          "official_synthetic_061": "PFP",
+          "official_synthetic_220": "PFF",
+          "official_synthetic_267": "PFF"
+        },
+        "summary": [
+          "118/200 (59.0%)",
+          "2.82",
+          "9.69",
+          "21.53",
+          "9,653.0 (200/200 with usage)"
+        ],
+        "asked": 14,
+        "answered": 9,
+        "answered_and_passed": 9,
+        "status_counts": {
+          "repair": 195,
+          "needs_info": 5
+        }
+      },
+      "interactive_replan": {
+        "count": 200,
+        "correct": 120,
+        "pass_at_3": 127,
+        "pass_all_3": 112,
+        "flips": {
+          "official_seed_033": "FPP",
+          "official_seed_043": "FPF",
+          "official_synthetic_291": "PFP",
+          "official_synthetic_474": "PFP",
+          "official_synthetic_598": "PFP",
+          "official_synthetic_228": "PFF",
+          "official_synthetic_270": "FPF",
+          "official_synthetic_339": "FPF",
+          "official_synthetic_479": "FPP",
+          "official_synthetic_108": "PPF",
+          "official_synthetic_336": "PFF",
+          "official_synthetic_484": "PPF",
+          "official_synthetic_221": "PPF",
+          "official_synthetic_268": "FPF",
+          "official_synthetic_353": "FPF"
+        },
+        "summary": [
+          "120/200 (60.0%)",
+          "4.50",
+          "20.18",
+          "46.06",
+          "14,706.3 (200/200 with usage)"
+        ],
+        "asked": 29,
+        "answered": 19,
+        "answered_and_passed": 18,
+        "status_counts": {
+          "repair": 189,
+          "needs_info": 11
+        }
+      }
+    }
   }
 }
