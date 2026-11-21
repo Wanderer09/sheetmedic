@@ -10,7 +10,7 @@ from plan_repair import PLAN_PROMPT, REVISE_PLAN, PlannedRepairSession
 from repair import BASELINE_PROMPT, Decision, function, run_repair
 from repair_first import REPAIR_POLICY
 from verified_repair import PROBE
-from workbooks import xlsx_formula
+from workbooks import same_value, xlsx_formula
 
 
 CURRENT_OUTPUT_POLICY = """
@@ -34,9 +34,11 @@ Use the supplied evidence and test a single candidate when the request is clear.
 For a disputed operator, reference, or fallback, compare at most two defensible
 formulas on one diagnostic input with an expected output derived from the request
 and cells. Only use this when the results can distinguish the two interpretations.
-The test_formula tool can return observed original addends after a zero or blank
-trial. If one addend failed and another still contributes a nonzero value, test a
-term-local guard that leaves that addend intact before accepting a zero or blank.
+The test_formula tool can return observed original addends and a trial formula that
+guards only failing terms. If your candidate discards part of the observed subtotal,
+test the proposed local guard with that subtotal as the prediction. Choose the
+guard when the user's request is to preserve the calculation and tolerate missing
+inputs. Keep a different repair when the request supports changing the calculation.
 Use only supported worksheet operations. Keep test explanations short and finish
 with the tested formula as soon as its required checks pass.
 """
@@ -110,7 +112,9 @@ class EvidenceToolsMixin:
 
         values = []
         for index, (sign, expression) in enumerate(terms):
-            formula = "=" + expression
+            # A text cell can recalculate on its own, yet fail as an addend.
+            # Test the result in arithmetic context without changing the operands.
+            formula = f"=({expression})+0"
             try:
                 self.check_candidate(formula)
                 path = self.scratch / f"original-addend-{index}.xlsx"
@@ -122,7 +126,15 @@ class EvidenceToolsMixin:
         valid = [v["sign"] * v["value"] for v in values if not v["error"]
             and type(v["value"]) in (int, float) and math.isfinite(v["value"])]
         if any(v["error"] for v in values) and any(v != 0 for v in valid):
-            self.contributions = {"original_addends": values, "observed_valid_subtotal": sum(valid)}
+            fragments = []
+            for index, item in enumerate(values):
+                expression = item["expression"]
+                term = f"IFERROR(({expression})+0,0)" if item["error"] else f"({expression})"
+                sign = "-" if item["sign"] < 0 else "+" if index else ""
+                fragments.append(sign + term)
+            guard = "=" + "".join(fragments)
+            self.contributions = {"original_addends": values, "observed_valid_subtotal": math.fsum(valid),
+                "local_guard_candidate": guard}
         return self.contributions
 
     def tool(self, name, args):
@@ -141,12 +153,22 @@ class EvidenceToolsMixin:
                 "alternative": super().tool("probe_formula", {"formula": second, **options}),
             }
         result = super().tool(name, args)
-        if name == "test_formula" and not result["error"] and result["value"] in (0, "", None):
+        if name == "test_formula" and not result["error"]:
             contributions = self.original_contributions()
-            if contributions is not None:
+            if contributions and not same_value(result["value"], contributions["observed_valid_subtotal"]):
                 return {**result, **contributions,
-                    "check": "A zero or blank may discard a valid original contribution. Check a local guard on only the failing inputs or terms."}
+                    "check": "This differs from the subtotal of evaluable addends. Test the local guard before deciding whether to change the calculation."}
         return result
+
+    def validate_decision(self, decision):
+        super().validate_decision(decision)
+        evidence = getattr(self, "contributions", None)
+        if decision.status == "repair" and evidence:
+            value = self.trials[decision.formula].value
+            guard = evidence["local_guard_candidate"]
+            if not same_value(value, evidence["observed_valid_subtotal"]) and guard not in self.predictions:
+                raise ValueError("The trial differs from valid original contributions. "
+                    "Test the local_guard_candidate returned by test_formula before finalizing.")
 
 
 class EvidenceReActSession(EvidenceToolsMixin, IntentReActSession):
