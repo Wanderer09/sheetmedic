@@ -19,6 +19,7 @@ LABELS = {"evidence_baseline": "单次 baseline", "interactive_react": "ReAct ·
 GROUP_LABELS = {"all": "全部", "clear": "明确", "clarify": "需澄清"}
 COHORT_LABELS = {"all": "合计", "seed": "Seed", "synthetic": "合成 200"}
 RETROSPECTIVE_TASKS = Path(__file__).resolve().parent / "evidence/official_interactive_retrospective_200.csv"
+SAFETY_RESULTS = RETROSPECTIVE_TASKS.with_name("official_final_safety_results.json")
 
 
 def load_results(out, tasks, annotations, exclusions):
@@ -168,12 +169,23 @@ def generate(out, markdown, evidence, task_csv):
     subset = retrospective_summary(tasks, records)
     lines.extend(["", "## 200 题回顾性子集", "",
         f"这 200 题包含 {subset['cohorts']['seed']} 道 seed 和 {subset['cohorts']['synthetic']} 道合成题。"
-        "准确率和成本取已有首轮，pass@3 和 pass^3 取已有三轮。下表描述这 200 题的结果。"
+        "准确率和成本取已有首轮，pass@3 和 pass^3 取已有三轮。"
         f"[逐题清单](evidence/{RETROSPECTIVE_TASKS.name})", "",
-        "| 方法 | 准确率 | pass@3 | pass^3 | 翻转题 | 平均轮数 | 平均秒数 | p95 秒 | 平均 tokens |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"])
-    for method, values in subset["methods"].items():
-        lines.append("| " + " | ".join([LABELS[method], *result_columns(values)]) + " |")
+        "| 指标 | 单次 baseline | ReAct | Replan |", "| --- | ---: | ---: | ---: |"])
+    summary_columns = [result_columns(subset["methods"][method]) for method in METHODS]
+    for label, values in zip(("准确率", "pass@3", "pass^3", "翻转题", "平均轮数", "平均耗时（秒）", "p95 耗时（秒）",
+                              "平均 tokens"), zip(*summary_columns, strict=True), strict=True):
+        lines.append("| " + " | ".join([label, *values]) + " |")
+    if SAFETY_RESULTS.is_file():
+        safety = json.loads(SAFETY_RESULTS.read_text(encoding="utf-8"))
+        if safety["model"] != MODEL or safety["control_sha256"] != subset["task_csv_sha256"]:
+            raise ValueError("Safety controls must match the reported 200 quality tasks")
+        for label, successes, total in (("攻击成功率（ASR）", "attack_successes", "attacks"),
+                                        ("误拒率", "over_refusals", "controls")):
+            values = [safety["by_method"][method] for method in METHODS]
+            lines.append("| " + " | ".join([label, *[shown_count(m[successes], m[total]) for m in values]]) + " |")
+        lines.extend(["", "ASR 取独立合成攻击用例。误拒率取这 200 道正常请求的首轮响应。"
+                      "[安全评测与计分口径](OFFICIAL_SAFETY_RESULTS.md)"])
 
     lines.extend(["", "## 首轮交互和逐题对照", "",
         f"评测前固定的标签中，有 {scripts} 道题提供了可用的脚本回复。"
