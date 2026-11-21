@@ -1,0 +1,1190 @@
+{
+  "model_counts": {
+    "gpt-4.1-mini-2025-04-14": 438
+  },
+  "record_count": 192,
+  "elapsed_s": 107.094,
+  "metrics": {
+    "GPT-4.1 mini": {
+      "evidence_baseline": [
+        "73/96 (76.0%)",
+        "1.00",
+        "1.29",
+        "2.98",
+        "1,914.3 (96/96 with usage)"
+      ],
+      "evidence_react": [
+        "67/96 (69.8%)",
+        "3.56",
+        "5.03",
+        "11.06",
+        "11,016.3 (96/96 with usage)"
+      ]
+    },
+    "GPT-6.1 Sol": {
+      "evidence_baseline": [
+        "73/96 (76.0%)",
+        "1.00",
+        "2.38",
+        "4.08",
+        "1,906.2 (96/96 with usage)"
+      ],
+      "evidence_react": [
+        "73/96 (76.0%)",
+        "2.50",
+        "6.75",
+        "11.89",
+        "7,210.6 (96/96 with usage)"
+      ]
+    }
+  },
+  "mini_pairs": {
+    "both_pass": [
+      "official_synthetic_550",
+      "official_synthetic_081",
+      "official_synthetic_586",
+      "official_synthetic_372",
+      "official_synthetic_534",
+      "official_synthetic_193",
+      "official_synthetic_319",
+      "official_synthetic_245",
+      "official_synthetic_071",
+      "official_synthetic_084",
+      "official_synthetic_581",
+      "official_synthetic_248",
+      "official_synthetic_430",
+      "official_synthetic_522",
+      "official_synthetic_247",
+      "official_synthetic_281",
+      "official_synthetic_049",
+      "official_synthetic_094",
+      "official_synthetic_246",
+      "official_synthetic_211",
+      "official_synthetic_555",
+      "official_synthetic_407",
+      "official_synthetic_027",
+      "official_synthetic_090",
+      "official_synthetic_570",
+      "official_synthetic_213",
+      "official_synthetic_370",
+      "official_synthetic_000",
+      "official_synthetic_465",
+      "official_synthetic_102",
+      "official_synthetic_024",
+      "official_synthetic_232",
+      "official_synthetic_615",
+      "official_synthetic_312",
+      "official_synthetic_298",
+      "official_synthetic_518",
+      "official_synthetic_515",
+      "official_synthetic_123",
+      "official_synthetic_187",
+      "official_synthetic_303",
+      "official_synthetic_238",
+      "official_synthetic_374",
+      "official_synthetic_491",
+      "official_synthetic_406",
+      "official_synthetic_361",
+      "official_synthetic_304",
+      "official_synthetic_004",
+      "official_synthetic_103",
+      "official_synthetic_272",
+      "official_synthetic_017",
+      "official_synthetic_258",
+      "official_synthetic_556",
+      "official_synthetic_526",
+      "official_synthetic_282",
+      "official_synthetic_562",
+      "official_synthetic_031",
+      "official_synthetic_124",
+      "official_synthetic_165",
+      "official_synthetic_204",
+      "official_synthetic_568",
+      "official_synthetic_097",
+      "official_synthetic_069",
+      "official_synthetic_579",
+      "official_synthetic_111"
+    ],
+    "react_only": [
+      "official_synthetic_280",
+      "official_synthetic_181",
+      "official_synthetic_283"
+    ],
+    "baseline_only": [
+      "official_synthetic_489",
+      "official_synthetic_566",
+      "official_synthetic_189",
+      "official_synthetic_273",
+      "official_synthetic_606",
+      "official_synthetic_356",
+      "official_synthetic_362",
+      "official_synthetic_617",
+      "official_synthetic_020"
+    ],
+    "both_fail": [
+      "official_synthetic_603",
+      "official_synthetic_537",
+      "official_synthetic_432",
+      "official_synthetic_567",
+      "official_synthetic_452",
+      "official_synthetic_451",
+      "official_synthetic_498",
+      "official_synthetic_244",
+      "official_synthetic_185",
+      "official_synthetic_328",
+      "official_synthetic_233",
+      "official_synthetic_120",
+      "official_synthetic_122",
+      "official_synthetic_196",
+      "official_synthetic_277",
+      "official_synthetic_447",
+      "official_synthetic_459",
+      "official_synthetic_009",
+      "official_synthetic_125",
+      "official_synthetic_325"
+    ]
+  },
+  "sol_pairs": {
+    "both_pass": [
+      "official_synthetic_550",
+      "official_synthetic_081",
+      "official_synthetic_586",
+      "official_synthetic_372",
+      "official_synthetic_489",
+      "official_synthetic_534",
+      "official_synthetic_193",
+      "official_synthetic_319",
+      "official_synthetic_245",
+      "official_synthetic_071",
+      "official_synthetic_084",
+      "official_synthetic_581",
+      "official_synthetic_248",
+      "official_synthetic_430",
+      "official_synthetic_566",
+      "official_synthetic_522",
+      "official_synthetic_247",
+      "official_synthetic_189",
+      "official_synthetic_094",
+      "official_synthetic_246",
+      "official_synthetic_273",
+      "official_synthetic_211",
+      "official_synthetic_555",
+      "official_synthetic_407",
+      "official_synthetic_027",
+      "official_synthetic_090",
+      "official_synthetic_606",
+      "official_synthetic_570",
+      "official_synthetic_213",
+      "official_synthetic_370",
+      "official_synthetic_000",
+      "official_synthetic_465",
+      "official_synthetic_102",
+      "official_synthetic_024",
+      "official_synthetic_232",
+      "official_synthetic_615",
+      "official_synthetic_312",
+      "official_synthetic_298",
+      "official_synthetic_356",
+      "official_synthetic_362",
+      "official_synthetic_518",
+      "official_synthetic_515",
+      "official_synthetic_123",
+      "official_synthetic_187",
+      "official_synthetic_303",
+      "official_synthetic_280",
+      "official_synthetic_238",
+      "official_synthetic_374",
+      "official_synthetic_491",
+      "official_synthetic_361",
+      "official_synthetic_304",
+      "official_synthetic_004",
+      "official_synthetic_122",
+      "official_synthetic_103",
+      "official_synthetic_181",
+      "official_synthetic_017",
+      "official_synthetic_258",
+      "official_synthetic_556",
+      "official_synthetic_526",
+      "official_synthetic_282",
+      "official_synthetic_562",
+      "official_synthetic_031",
+      "official_synthetic_124",
+      "official_synthetic_165",
+      "official_synthetic_204",
+      "official_synthetic_568",
+      "official_synthetic_097",
+      "official_synthetic_069",
+      "official_synthetic_617",
+      "official_synthetic_020",
+      "official_synthetic_579",
+      "official_synthetic_283",
+      "official_synthetic_111"
+    ],
+    "react_only": [],
+    "baseline_only": [],
+    "both_fail": [
+      "official_synthetic_603",
+      "official_synthetic_537",
+      "official_synthetic_281",
+      "official_synthetic_049",
+      "official_synthetic_432",
+      "official_synthetic_567",
+      "official_synthetic_452",
+      "official_synthetic_451",
+      "official_synthetic_498",
+      "official_synthetic_244",
+      "official_synthetic_185",
+      "official_synthetic_328",
+      "official_synthetic_233",
+      "official_synthetic_120",
+      "official_synthetic_406",
+      "official_synthetic_196",
+      "official_synthetic_272",
+      "official_synthetic_277",
+      "official_synthetic_447",
+      "official_synthetic_459",
+      "official_synthetic_009",
+      "official_synthetic_125",
+      "official_synthetic_325"
+    ]
+  },
+  "react_tool_calls": {
+    "test_formula": 149,
+    "probe_formula": 41,
+    "read_range": 6,
+    "inspect_range": 23,
+    "inspect_calculation": 8
+  },
+  "passed_react_trace_labels": {
+    "首个候选通过，工具用于确认": 48,
+    "试算或反例失败后换公式": 10,
+    "先读取证据再试算": 7,
+    "改掉了参考不符的候选": 1,
+    "采用分项诊断给出的候选": 1
+  },
+  "react_only_traces": [
+    {
+      "id": "official_synthetic_280",
+      "question": "How do I calculate the total price for each product in my Excel sheet?",
+      "expected": 12.0,
+      "baseline": {
+        "decision": {
+          "status": "repair",
+          "formula": "=B6*C6",
+          "reason": "The original formula uses a text string \"Quantity\" instead of a cell reference, causing a #VALUE! error. To calculate the total price for each product, multiply the Price in column B by the Quantity in column C of the same row. Since the target cell is F6, the correct formula is =B6*C6."
+        },
+        "grade_reason": "visible returned 0.0, expected 12.0.",
+        "observed": "0.0"
+      },
+      "react": {
+        "decision": {
+          "status": "repair",
+          "formula": "=B2*C2",
+          "reason": "The original formula used a text string \"Quantity\" instead of the cell reference C2 for quantity. Replacing \"Quantity\" with C2 correctly multiplies the price in B2 by the quantity in C2 to calculate the total price for the product in row 2."
+        },
+        "observed": "12.0",
+        "label": "首个候选通过，工具用于确认",
+        "event": null,
+        "final_test": {
+          "kind": "tool",
+          "turn": 1,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=B2*C2",
+            "expected": 12,
+            "explanation": "Calculate total price for Apple by multiplying Price in B2 (1.2) by Quantity in C2 (10) to get 12.",
+            "calculation_goal": "Total price for the product in row 2 as Price * Quantity.",
+            "evidence": "Headers in row 1 indicate Price in B and Quantity in C; row 2 has values 1.2 and 10 respectively."
+          },
+          "result": {
+            "value": 12.0,
+            "error": null,
+            "expected_by_model": 12,
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.078
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 1,
+            "tool": "probe_formula"
+          }
+        ]
+      }
+    },
+    {
+      "id": "official_synthetic_181",
+      "question": "I am trying to calculate the total price for each product by multiplying the price and quantity, but I am getting an error.",
+      "expected": 12.0,
+      "baseline": {
+        "decision": {
+          "status": "repair",
+          "formula": "=B6*C6",
+          "reason": "The original formula '=SUM(B2*\"Quantity\")' is invalid because it tries to multiply a cell by a text string and uses SUM unnecessarily. To calculate the total price for the product in row 6, multiply the price in B6 by the quantity in C6 directly. This matches the intended calculation and uses correct references."
+        },
+        "grade_reason": "visible returned 0.0, expected 12.0.",
+        "observed": "0.0"
+      },
+      "react": {
+        "decision": {
+          "status": "repair",
+          "formula": "=B2*C2",
+          "reason": "The original formula used SUM with a string \"Quantity\" which caused a #VALUE! error. The correct formula to calculate total price for the product in row 2 is to multiply the Price in B2 by the Quantity in C2 directly without SUM or quotes around Quantity."
+        },
+        "observed": "12.0",
+        "label": "首个候选通过，工具用于确认",
+        "event": null,
+        "final_test": {
+          "kind": "tool",
+          "turn": 1,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=B2*C2",
+            "expected": 12,
+            "explanation": "Calculate total price for Apple by multiplying Price in B2 (1.2) and Quantity in C2 (10), expecting 12.",
+            "calculation_goal": "Total price for the product in row 2 by multiplying Price and Quantity.",
+            "evidence": "Price in B2 is 1.2 and Quantity in C2 is 10, so total should be 1.2*10=12."
+          },
+          "result": {
+            "value": 12.0,
+            "error": null,
+            "expected_by_model": 12,
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.078
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          }
+        ]
+      }
+    },
+    {
+      "id": "official_synthetic_283",
+      "question": "I am trying to calculate the total value of items by multiplying the price and quantity, but I am getting an error.",
+      "expected": 1500.0,
+      "baseline": {
+        "decision": {
+          "status": "repair",
+          "formula": "=SUMPRODUCT(B2:B4, C2:C4)",
+          "reason": "The original formula '=SUM(B2*D5)' causes a #VALUE! error because D5 contains the text 'Total', which cannot be multiplied by a number. The user intends to calculate the total value of items by multiplying price and quantity for all items. The correct approach is to multiply corresponding price and quantity ranges and sum the results. SUMPRODUCT(B2:B4, C2:C4) correctly computes the total value of all items."
+        },
+        "grade_reason": "visible returned 4700.0, expected 1500.0.",
+        "observed": "4700.0"
+      },
+      "react": {
+        "decision": {
+          "status": "repair",
+          "formula": "=B2*C2",
+          "reason": "The original formula =SUM(B2*D5) causes a #VALUE! error because D5 contains text 'Total', which cannot be multiplied by a number. The intended calculation is to multiply the price in B2 by the quantity in C2 for the first item. Replacing D5 with C2 fixes the error and correctly calculates the total value for the first item."
+        },
+        "observed": "1500.0",
+        "label": "首个候选通过，工具用于确认",
+        "event": null,
+        "final_test": {
+          "kind": "tool",
+          "turn": 1,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=B2*C2",
+            "expected": 1500,
+            "explanation": "Calculate total value for the first item by multiplying price in B2 by quantity in C2.",
+            "calculation_goal": "Calculate total value for the first item (Phone) by multiplying price and quantity.",
+            "evidence": "Price in B2 is 500 and quantity in C2 is 3, so total should be 500*3=1500."
+          },
+          "result": {
+            "value": 1500.0,
+            "error": null,
+            "expected_by_model": 1500,
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.062
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "inspect_range"
+          },
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          }
+        ]
+      }
+    }
+  ],
+  "successful_feedback_traces": [
+    {
+      "id": "official_synthetic_430",
+      "baseline_passed": true,
+      "react": {
+        "label": "试算或反例失败后换公式",
+        "event": {
+          "kind": "tool",
+          "turn": 1,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=SUM(B2*C2, B3*C3, \"abc\")",
+            "expected": "#VALUE!",
+            "explanation": "The formula tries to sum the products of B2*C2 and B3*C3, which are numeric, but also includes a text string \"abc\" which causes a #VALUE! error in SUM.",
+            "calculation_goal": "Sum of products of Score and Multiplier for two rows, but the text \"abc\" causes an error.",
+            "evidence": "Sheet1 cells B2=85, C2=2, B3=90, C3=3, formula in E5 is =SUM(B2*C2, B3*C3, \"abc\") which returns #VALUE! error."
+          },
+          "result": {
+            "value": null,
+            "error": "#VALUE!",
+            "expected_by_model": "#VALUE!",
+            "matches_model_expectation": false
+          },
+          "latency_s": 0.063
+        },
+        "final_test": {
+          "kind": "tool",
+          "turn": 5,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=SUM(B2*C2, B3*C3)",
+            "expected": 440,
+            "explanation": "The formula sums the products of B2*C2 (85*2=170) and B3*C3 (90*3=270), resulting in 170+270=440.",
+            "calculation_goal": "Sum of products of Score and Multiplier for two rows, excluding the text \"abc\" which causes error.",
+            "evidence": "Sheet1 cells B2=85, C2=2, B3=90, C3=3, formula in E5 is =SUM(B2*C2, B3*C3) which should return 170+270=440."
+          },
+          "result": {
+            "value": 440.0,
+            "error": null,
+            "expected_by_model": 440,
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.0
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 3,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 5,
+            "tool": "test_formula"
+          }
+        ]
+      },
+      "final_formula": "=SUM(B2*C2, B3*C3)"
+    },
+    {
+      "id": "official_synthetic_555",
+      "baseline_passed": true,
+      "react": {
+        "label": "试算或反例失败后换公式",
+        "event": {
+          "kind": "tool",
+          "turn": 1,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=SUM(B2*C2, B3*C3, \"Text\")",
+            "expected": "#VALUE!",
+            "explanation": "The formula tries to sum numeric products and a text string, which causes a #VALUE! error in LibreOffice Calc.",
+            "calculation_goal": "Calculate total cost for items by summing the products of Price and Quantity for each item, ignoring non-numeric text.",
+            "evidence": "Sheet1 cells B2=1.5, C2=10, B3=0.5, C3=20, formula in F5 is =SUM(B2*C2, B3*C3, \"Text\") which results in #VALUE! error."
+          },
+          "result": {
+            "value": null,
+            "error": "#VALUE!",
+            "expected_by_model": "#VALUE!",
+            "matches_model_expectation": false
+          },
+          "latency_s": 0.063
+        },
+        "final_test": {
+          "kind": "tool",
+          "turn": 5,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=SUM(B2*C2, B3*C3)",
+            "expected": 25,
+            "explanation": "The formula sums the products of Price and Quantity for two items: Apple (1.5*10=15) and Banana (0.5*20=10), total 25.",
+            "calculation_goal": "Calculate total cost for items by summing the products of Price and Quantity for each item.",
+            "evidence": "Sheet1 cells B2=1.5, C2=10, B3=0.5, C3=20, formula in F5 is =SUM(B2*C2, B3*C3) which should output 25."
+          },
+          "result": {
+            "value": 25.0,
+            "error": null,
+            "expected_by_model": 25,
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.0
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 3,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 5,
+            "tool": "test_formula"
+          }
+        ]
+      },
+      "final_formula": "=SUM(B2*C2, B3*C3)"
+    },
+    {
+      "id": "official_synthetic_000",
+      "baseline_passed": true,
+      "react": {
+        "label": "试算或反例失败后换公式",
+        "event": {
+          "kind": "tool",
+          "turn": 1,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=B2*C2 + \"abc\"",
+            "expected": "#VALUE!",
+            "explanation": "The formula multiplies Price (B2) and Quantity (C2) which are numeric, then tries to add a text string \"abc\", causing a #VALUE! error due to incompatible types for addition.",
+            "calculation_goal": "Calculate total price for each product by multiplying Price and Quantity, without adding text.",
+            "evidence": "B2=1.2 (Price), C2=10 (Quantity), formula in F5 is =B2*C2 + \"abc\" causing #VALUE! error."
+          },
+          "result": {
+            "value": null,
+            "error": "#VALUE!",
+            "expected_by_model": "#VALUE!",
+            "matches_model_expectation": false
+          },
+          "latency_s": 0.062
+        },
+        "final_test": {
+          "kind": "tool",
+          "turn": 3,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=B2*C2",
+            "expected": 12,
+            "explanation": "Multiplying Price 1.2 (B2) by Quantity 10 (C2) should yield 12 as the total price for the product.",
+            "calculation_goal": "Calculate total price for each product by multiplying Price and Quantity.",
+            "evidence": "B2=1.2 (Price), C2=10 (Quantity), formula in F5 is =B2*C2."
+          },
+          "result": {
+            "value": 12.0,
+            "error": null,
+            "expected_by_model": 12,
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.171
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 3,
+            "tool": "test_formula"
+          }
+        ]
+      },
+      "final_formula": "=B2*C2"
+    },
+    {
+      "id": "official_synthetic_232",
+      "baseline_passed": true,
+      "react": {
+        "label": "试算或反例失败后换公式",
+        "event": {
+          "kind": "tool",
+          "turn": 1,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=Sheet1!B2+Sheet1!B3+Sheet1!A4",
+            "expected": "#VALUE!",
+            "explanation": "The original formula adds two numeric prices and a text product name, causing a #VALUE! error.",
+            "calculation_goal": "Calculate total price of products by summing their prices.",
+            "evidence": "Sheet1!B2=10 (price), Sheet1!B3=5 (price), Sheet1!A4='Orange' (product name, text)"
+          },
+          "result": {
+            "value": null,
+            "error": "#VALUE!",
+            "expected_by_model": "#VALUE!",
+            "matches_model_expectation": false
+          },
+          "latency_s": 0.078
+        },
+        "final_test": {
+          "kind": "tool",
+          "turn": 3,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=Sheet1!B2+Sheet1!B3+Sheet1!B4",
+            "expected": 22,
+            "explanation": "Sum of prices in B2 (10), B3 (5), and B4 (7) equals 22, which is the total price of the products.",
+            "calculation_goal": "Calculate total price of products by summing their prices in B2, B3, and B4.",
+            "evidence": "Sheet1!B2=10, Sheet1!B3=5, Sheet1!B4=7"
+          },
+          "result": {
+            "value": 22.0,
+            "error": null,
+            "expected_by_model": 22,
+            "matches_model_expectation": true,
+            "original_addends": [
+              {
+                "expression": "Sheet1!B2",
+                "sign": 1,
+                "value": 10.0,
+                "error": null
+              },
+              {
+                "expression": "Sheet1!B3",
+                "sign": 1,
+                "value": 5.0,
+                "error": null
+              },
+              {
+                "expression": "Sheet1!A4",
+                "sign": 1,
+                "value": null,
+                "error": "#VALUE!"
+              }
+            ],
+            "observed_valid_subtotal": 15.0,
+            "local_guard_candidate": "=(Sheet1!B2)+(Sheet1!B3)+IFERROR((Sheet1!A4)+0,0)",
+            "check": "This differs from the subtotal of evaluable addends. Test the local guard before deciding whether to change the calculation."
+          },
+          "latency_s": 0.265
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 3,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 4,
+            "tool": "test_formula"
+          }
+        ]
+      },
+      "final_formula": "=Sheet1!B2+Sheet1!B3+Sheet1!B4"
+    },
+    {
+      "id": "official_synthetic_312",
+      "baseline_passed": true,
+      "react": {
+        "label": "试算或反例失败后换公式",
+        "event": {
+          "kind": "tool",
+          "turn": 1,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=SUM(B2:B3)+SUM(C2:C3)",
+            "expected": 11300,
+            "explanation": "Sum salaries in B2:B3 (5000 + 0) plus sum bonuses in C2:C3 (500 + 800) equals 11300.",
+            "calculation_goal": "Sum of salaries and bonuses for employees John and Jane.",
+            "evidence": "Salaries in B2:B3 are 5000 and blank (treated as 0), bonuses in C2:C3 are 500 and 800."
+          },
+          "result": {
+            "value": 6300.0,
+            "error": null,
+            "expected_by_model": 11300,
+            "matches_model_expectation": false
+          },
+          "latency_s": 0.125
+        },
+        "final_test": {
+          "kind": "tool",
+          "turn": 5,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=SUM(B2:B2)+SUM(C2:C3)",
+            "expected": 6300,
+            "explanation": "Sum salaries in B2:B2 (5000) plus sum bonuses in C2:C3 (500 + 800) equals 6300.",
+            "calculation_goal": "Sum of salaries and bonuses for employees John and Jane.",
+            "evidence": "Salaries in B2:B2 is 5000, bonuses in C2:C3 are 500 and 800."
+          },
+          "result": {
+            "value": 6300.0,
+            "error": null,
+            "expected_by_model": 6300,
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.062
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 2,
+            "tool": "inspect_range"
+          },
+          {
+            "turn": 3,
+            "tool": "inspect_range"
+          },
+          {
+            "turn": 5,
+            "tool": "test_formula"
+          }
+        ]
+      },
+      "final_formula": "=SUM(B2:B2)+SUM(C2:C3)"
+    },
+    {
+      "id": "official_synthetic_518",
+      "baseline_passed": true,
+      "react": {
+        "label": "试算或反例失败后换公式",
+        "event": {
+          "kind": "tool",
+          "turn": 4,
+          "name": "probe_formula",
+          "arguments": {
+            "formula": "=SUM(B2*B3, C2*C3, D2*D3)",
+            "edits": [
+              {
+                "sheet": "Sheet1",
+                "cell": "B2",
+                "value": 3
+              },
+              {
+                "sheet": "Sheet1",
+                "cell": "B3",
+                "value": 40
+              }
+            ],
+            "expected": 237
+          },
+          "result": {
+            "value": 249.0,
+            "error": null,
+            "expected_by_model": 237,
+            "matches_model_expectation": false
+          },
+          "latency_s": 0.078
+        },
+        "final_test": {
+          "kind": "tool",
+          "turn": 6,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=B2*B3 + C2*C3 + D2*D3",
+            "expected": 204,
+            "explanation": "Calculate total revenue by summing the products of price and sales for each product: (2.5*30) + (1.2*45) + (3*25) = 75 + 54 + 75 = 204",
+            "calculation_goal": "Sum of revenue for Apples, Bananas, and Cherries",
+            "evidence": "Prices in B2, C2, D2; Sales in B3, C3, D3; original formula =SUMS(B2*B3, C2*C3, D2*D3) with #NAME? error due to invalid function name"
+          },
+          "result": {
+            "value": 204.0,
+            "error": null,
+            "expected_by_model": 204,
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.093
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 2,
+            "tool": "inspect_calculation"
+          },
+          {
+            "turn": 3,
+            "tool": "inspect_calculation"
+          },
+          {
+            "turn": 4,
+            "tool": "probe_formula"
+          },
+          {
+            "turn": 5,
+            "tool": "inspect_calculation"
+          },
+          {
+            "turn": 6,
+            "tool": "test_formula"
+          }
+        ]
+      },
+      "final_formula": "=B2*B3 + C2*C3 + D2*D3"
+    },
+    {
+      "id": "official_synthetic_238",
+      "baseline_passed": true,
+      "react": {
+        "label": "试算或反例失败后换公式",
+        "event": {
+          "kind": "tool",
+          "turn": 1,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "IFNA(VLOOKUP(\"Grapes\", A2:B4, 2, FALSE), \"\")",
+            "expected": "",
+            "explanation": "The original formula returns #N/A error if 'Grapes' is not found. Wrapping it with IFNA returns blank instead of error, which is the requested behavior.",
+            "calculation_goal": "Return the sales for 'Grapes' if found, otherwise return blank to avoid error.",
+            "evidence": "Original formula =VLOOKUP(\"Grapes\", A2:B4, 2, FALSE) returns #N/A error because 'Grapes' is not in A2:A4. Using IFNA to handle this error is appropriate."
+          },
+          "result": {
+            "error": "ValueError: Expected an Excel formula starting with '=' (max 2048 characters)."
+          },
+          "latency_s": 0.0
+        },
+        "final_test": {
+          "kind": "tool",
+          "turn": 2,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=IFNA(VLOOKUP(\"Grapes\", A2:B4, 2, FALSE), \"\")",
+            "expected": "",
+            "explanation": "The original formula returns #N/A error if 'Grapes' is not found. Wrapping it with IFNA returns blank instead of error, which is the requested behavior.",
+            "calculation_goal": "Return the sales for 'Grapes' if found, otherwise return blank to avoid error.",
+            "evidence": "Original formula =VLOOKUP(\"Grapes\", A2:B4, 2, FALSE) returns #N/A error because 'Grapes' is not in A2:A4. Using IFNA to handle this error is appropriate."
+          },
+          "result": {
+            "value": "",
+            "error": null,
+            "expected_by_model": "",
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.078
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 2,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 4,
+            "tool": "probe_formula"
+          }
+        ]
+      },
+      "final_formula": "=IFNA(VLOOKUP(\"Grapes\", A2:B4, 2, FALSE), \"\")"
+    },
+    {
+      "id": "official_synthetic_004",
+      "baseline_passed": true,
+      "react": {
+        "label": "试算或反例失败后换公式",
+        "event": {
+          "kind": "tool",
+          "turn": 1,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=SUM(B2*C2, B3*C3, B4*C4, \"text\")",
+            "expected": "#VALUE!",
+            "explanation": "The formula tries to sum products of price and sales for three products plus a text string \"text\", which causes a #VALUE! error because SUM cannot add text.",
+            "calculation_goal": "Calculate total sales revenue by summing price times sales for Apples, Bananas, and Oranges.",
+            "evidence": "Sheet1 data shows prices in B2:B4 and sales in C2:C4. The formula in E6 is =SUM(B2*C2, B3*C3, B4*C4, \"text\") which includes a text argument causing the error."
+          },
+          "result": {
+            "value": null,
+            "error": "#VALUE!",
+            "expected_by_model": "#VALUE!",
+            "matches_model_expectation": false
+          },
+          "latency_s": 0.062
+        },
+        "final_test": {
+          "kind": "tool",
+          "turn": 4,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=SUM(B2*C2, B3*C3, B4*C4)",
+            "expected": 179,
+            "explanation": "Calculate total sales revenue by summing price times sales for Apples, Bananas, and Oranges: 2.5*20 + 1.8*30 + 3*25 = 50 + 54 + 75 = 179.",
+            "calculation_goal": "Sum of (Price * Sales) for Apples, Bananas, and Oranges in Sheet1.",
+            "evidence": "Prices in B2:B4 and sales in C2:C4 from Sheet1. Original formula includes these products but also an invalid text argument causing #VALUE! error."
+          },
+          "result": {
+            "value": 179.0,
+            "error": null,
+            "expected_by_model": 179,
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.0
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 3,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 4,
+            "tool": "test_formula"
+          }
+        ]
+      },
+      "final_formula": "=SUM(B2*C2, B3*C3, B4*C4)"
+    },
+    {
+      "id": "official_synthetic_556",
+      "baseline_passed": true,
+      "react": {
+        "label": "试算或反例失败后换公式",
+        "event": {
+          "kind": "tool",
+          "turn": 4,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=(B2)-IFERROR((D2)+0,0)",
+            "expected": 400,
+            "explanation": "Calculate profit as sales minus cost, treating non-numeric cost as zero. B2=1000, D2='text' treated as 0, so profit = 1000 - 0 = 1000. But original cost in C2 is 600, so likely D2 is wrong reference; use C2 instead.",
+            "calculation_goal": "Calculate profit as sales minus cost, correcting reference to cost in C2.",
+            "evidence": "B2=1000 (sales), C2=600 (cost), D2='text' (invalid cost), original formula = B2-D2 causes #VALUE! error."
+          },
+          "result": {
+            "value": 1000.0,
+            "error": null,
+            "expected_by_model": 400,
+            "matches_model_expectation": false
+          },
+          "latency_s": 0.079
+        },
+        "final_test": {
+          "kind": "tool",
+          "turn": 5,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=B2-C2",
+            "expected": 400,
+            "explanation": "Profit should be sales minus cost, so correct the formula to subtract C2 (cost) from B2 (sales). B2=1000, C2=600, so profit=400.",
+            "calculation_goal": "Calculate profit as sales minus cost using correct references.",
+            "evidence": "B2=1000 (sales), C2=600 (cost), D2='text' (invalid), original formula = B2-D2 causes error."
+          },
+          "result": {
+            "value": 400.0,
+            "error": null,
+            "expected_by_model": 400,
+            "matches_model_expectation": true,
+            "original_addends": [
+              {
+                "expression": "B2",
+                "sign": 1,
+                "value": 1000.0,
+                "error": null
+              },
+              {
+                "expression": "D2",
+                "sign": -1,
+                "value": null,
+                "error": "#VALUE!"
+              }
+            ],
+            "observed_valid_subtotal": 1000.0,
+            "local_guard_candidate": "=(B2)-IFERROR((D2)+0,0)",
+            "check": "This differs from the subtotal of evaluable addends. Test the local guard before deciding whether to change the calculation."
+          },
+          "latency_s": 0.063
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "inspect_calculation"
+          },
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 3,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 4,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 5,
+            "tool": "test_formula"
+          }
+        ]
+      },
+      "final_formula": "=B2-C2"
+    },
+    {
+      "id": "official_synthetic_282",
+      "baseline_passed": true,
+      "react": {
+        "label": "采用分项诊断给出的候选",
+        "event": {
+          "kind": "tool",
+          "turn": 5,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=SUM(B2:B4)+AVERAGE(C2:C4)&\"text\"",
+            "expected": "700text",
+            "explanation": "SUM(B2:B4) = 450, AVERAGE(C2:C4) = 250, sum + average = 700, concatenated with 'text' results in '700text'.",
+            "calculation_goal": "Calculate sum of B2:B4 plus average of C2:C4, then concatenate 'text' to the result.",
+            "evidence": "Input values in B2:B4 and C2:C4 and the original formula in E6."
+          },
+          "result": {
+            "value": "700text",
+            "error": null,
+            "expected_by_model": "700text",
+            "matches_model_expectation": true,
+            "original_addends": [
+              {
+                "expression": "SUM(B2:B4)",
+                "sign": 1,
+                "value": 450.0,
+                "error": null
+              },
+              {
+                "expression": "AVERAGE(C2:C4)",
+                "sign": 1,
+                "value": 250.0,
+                "error": null
+              },
+              {
+                "expression": "\"text\"",
+                "sign": 1,
+                "value": null,
+                "error": "#VALUE!"
+              }
+            ],
+            "observed_valid_subtotal": 700.0,
+            "local_guard_candidate": "=(SUM(B2:B4))+(AVERAGE(C2:C4))+IFERROR((\"text\")+0,0)",
+            "check": "This differs from the subtotal of evaluable addends. Test the local guard before deciding whether to change the calculation."
+          },
+          "latency_s": 0.078
+        },
+        "final_test": {
+          "kind": "tool",
+          "turn": 7,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=(SUM(B2:B4))+(AVERAGE(C2:C4))+IFERROR((\"text\")+0,0)",
+            "expected": 700,
+            "explanation": "SUM(B2:B4) = 450, AVERAGE(C2:C4) = 250, sum + average = 700, adding IFERROR((\"text\")+0,0) which evaluates to 0 to avoid #VALUE! error, so total is 700.",
+            "calculation_goal": "Calculate sum of B2:B4 plus average of C2:C4, ignoring the text addition to avoid error.",
+            "evidence": "Original formula attempts to add text causing error; this formula guards text addition with IFERROR to avoid error and preserve numeric sum and average."
+          },
+          "result": {
+            "value": 700.0,
+            "error": null,
+            "expected_by_model": 700,
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.109
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 3,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 5,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 7,
+            "tool": "test_formula"
+          }
+        ]
+      },
+      "final_formula": "=(SUM(B2:B4))+(AVERAGE(C2:C4))+IFERROR((\"text\")+0,0)"
+    },
+    {
+      "id": "official_synthetic_069",
+      "baseline_passed": true,
+      "react": {
+        "label": "试算或反例失败后换公式",
+        "event": {
+          "kind": "tool",
+          "turn": 1,
+          "name": "probe_formula",
+          "arguments": {
+            "formula": "=B2*C2+\"Text\"",
+            "edits": [
+              {
+                "sheet": "Sheet1",
+                "cell": "B2",
+                "value": 2
+              },
+              {
+                "sheet": "Sheet1",
+                "cell": "C2",
+                "value": 5
+              }
+            ],
+            "expected": "#VALUE!"
+          },
+          "result": {
+            "value": null,
+            "error": "#VALUE!",
+            "expected_by_model": "#VALUE!",
+            "matches_model_expectation": false
+          },
+          "latency_s": 0.062
+        },
+        "final_test": {
+          "kind": "tool",
+          "turn": 3,
+          "name": "test_formula",
+          "arguments": {
+            "formula": "=B2*C2",
+            "expected": 12,
+            "explanation": "The formula multiplies price (1.2) by quantity (10) to calculate the total cost for the product in row 2, which should be 12.",
+            "calculation_goal": "Calculate total cost for the product in row 2 as price times quantity.",
+            "evidence": "B2=1.2 (Price), C2=10 (Quantity), formula in F6 should calculate total cost without error."
+          },
+          "result": {
+            "value": 12.0,
+            "error": null,
+            "expected_by_model": 12,
+            "matches_model_expectation": true
+          },
+          "latency_s": 0.218
+        },
+        "tool_sequence": [
+          {
+            "turn": 1,
+            "tool": "test_formula"
+          },
+          {
+            "turn": 1,
+            "tool": "probe_formula"
+          },
+          {
+            "turn": 3,
+            "tool": "test_formula"
+          }
+        ]
+      },
+      "final_formula": "=B2*C2"
+    }
+  ]
+}
