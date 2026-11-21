@@ -132,6 +132,20 @@ def generate(out, report_path):
             "| --- | ---: | ---: | ---: | ---: | ---: |"]
         notes.extend(f"| {LABELS[m]} | {' | '.join(values)} |" for m, values in data.items())
         notes.append("")
+    if stage == "验证集":
+        errors = sorted({error for task in tasks for error in audit[task["id"]]["published_errors"]})
+        by_error = {}
+        notes += ["## 按原始错误类型", "",
+            "| 原始错误 | " + " | ".join(LABELS[m] for m in rows) + " |",
+            "| --- |" + " ---: |" * len(rows)]
+        for error in errors:
+            indices = [i for i, task in enumerate(tasks) if error in audit[task["id"]]["published_errors"]]
+            by_error[error] = {"count": len(indices),
+                "passed": {m: sum(rs[i]["passed"] for i in indices) for m, rs in rows.items()}}
+            notes.append(f"| `{error}` | " + " | ".join(
+                f"{by_error[error]['passed'][m]}/{len(indices)}" for m in rows) + " |")
+        result["by_published_error"] = by_error
+        notes.append("")
     tool_counts = {}
     for m in NEW:
         tool_counts[m] = {"comparison_probes": sum(

@@ -1,0 +1,202 @@
+{
+  "scope": "validation",
+  "records": 480,
+  "elapsed_s": 717.875,
+  "response_statuses": {
+    "completed": 1297
+  },
+  "metrics": {
+    "验证集": {
+      "intent_react": [
+        "73/96 (76.0%)",
+        "2.34",
+        "6.23",
+        "8.88",
+        "5,608.1 (96/96 with usage)"
+      ],
+      "intent_plan": [
+        "73/96 (76.0%)",
+        "3.85",
+        "12.93",
+        "22.77",
+        "9,109.9 (96/96 with usage)"
+      ],
+      "evidence_baseline": [
+        "73/96 (76.0%)",
+        "1.00",
+        "2.38",
+        "4.08",
+        "1,906.2 (96/96 with usage)"
+      ],
+      "evidence_react": [
+        "73/96 (76.0%)",
+        "2.50",
+        "6.75",
+        "11.89",
+        "7,210.6 (96/96 with usage)"
+      ],
+      "evidence_plan": [
+        "72/96 (75.0%)",
+        "3.81",
+        "13.43",
+        "22.56",
+        "10,388.7 (96/96 with usage)"
+      ]
+    },
+    "简单题": {
+      "intent_react": [
+        "57/76 (75.0%)",
+        "2.43",
+        "6.26",
+        "8.73",
+        "5,798.2 (76/76 with usage)"
+      ],
+      "intent_plan": [
+        "57/76 (75.0%)",
+        "3.92",
+        "12.89",
+        "22.77",
+        "9,239.5 (76/76 with usage)"
+      ],
+      "evidence_baseline": [
+        "57/76 (75.0%)",
+        "1.00",
+        "2.32",
+        "3.66",
+        "1,893.6 (76/76 with usage)"
+      ],
+      "evidence_react": [
+        "57/76 (75.0%)",
+        "2.63",
+        "6.92",
+        "12.58",
+        "7,584.8 (76/76 with usage)"
+      ],
+      "evidence_plan": [
+        "56/76 (73.7%)",
+        "3.96",
+        "14.09",
+        "25.50",
+        "10,819.6 (76/76 with usage)"
+      ]
+    }
+  },
+  "comparisons": {
+    "evidence_react/intent_react": {
+      "gains": [
+        "official_synthetic_617"
+      ],
+      "regressions": [
+        "official_synthetic_125"
+      ]
+    },
+    "evidence_plan/intent_plan": {
+      "gains": [
+        "official_synthetic_617"
+      ],
+      "regressions": [
+        "official_synthetic_189",
+        "official_synthetic_125"
+      ]
+    },
+    "evidence_react/evidence_baseline": {
+      "gains": [],
+      "regressions": []
+    },
+    "evidence_plan/evidence_baseline": {
+      "gains": [],
+      "regressions": [
+        "official_synthetic_189"
+      ]
+    }
+  },
+  "by_published_error": {
+    "#DIV/0!": {
+      "count": 22,
+      "passed": {
+        "intent_react": 11,
+        "intent_plan": 11,
+        "evidence_baseline": 12,
+        "evidence_react": 12,
+        "evidence_plan": 12
+      }
+    },
+    "#N/A": {
+      "count": 21,
+      "passed": {
+        "intent_react": 14,
+        "intent_plan": 14,
+        "evidence_baseline": 14,
+        "evidence_react": 14,
+        "evidence_plan": 13
+      }
+    },
+    "#NAME?": {
+      "count": 21,
+      "passed": {
+        "intent_react": 21,
+        "intent_plan": 21,
+        "evidence_baseline": 21,
+        "evidence_react": 21,
+        "evidence_plan": 21
+      }
+    },
+    "#REF!": {
+      "count": 11,
+      "passed": {
+        "intent_react": 10,
+        "intent_plan": 10,
+        "evidence_baseline": 10,
+        "evidence_react": 10,
+        "evidence_plan": 10
+      }
+    },
+    "#VALUE!": {
+      "count": 21,
+      "passed": {
+        "intent_react": 17,
+        "intent_plan": 17,
+        "evidence_baseline": 16,
+        "evidence_react": 16,
+        "evidence_plan": 16
+      }
+    }
+  },
+  "tool_use": {
+    "evidence_baseline": {
+      "comparison_probes": 0,
+      "original_contribution_warnings": 0,
+      "clarifications": 3
+    },
+    "evidence_react": {
+      "comparison_probes": 0,
+      "original_contribution_warnings": 8,
+      "clarifications": 3
+    },
+    "evidence_plan": {
+      "comparison_probes": 0,
+      "original_contribution_warnings": 7,
+      "clarifications": 4
+    }
+  },
+  "validation_criteria": {
+    "evidence_react": {
+      "accuracy_gain_pp": 0.0,
+      "meets_accuracy": false,
+      "simple_before": 57,
+      "simple_after": 57,
+      "simple_p95_before_s": 8.73,
+      "simple_p95_after_s": 12.58,
+      "meets_simple_latency": false
+    },
+    "evidence_plan": {
+      "accuracy_gain_pp": -1.0416666666666667,
+      "meets_accuracy": false,
+      "simple_before": 57,
+      "simple_after": 56,
+      "simple_p95_before_s": 22.77,
+      "simple_p95_after_s": 25.5,
+      "meets_simple_latency": false
+    }
+  }
+}
