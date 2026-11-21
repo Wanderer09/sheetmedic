@@ -36,6 +36,14 @@ class IdleBoundCodexServer(CodexServer):
     def receive(self, deadline):
         return super().receive(min(deadline, time.monotonic() + IDLE_SECONDS))
 
+    def request(self, method, params, deadline):
+        try:
+            return super().request(method, params, deadline)
+        except CodexUnavailable as exc:
+            if method != "account/read" or "routing discovery timed out" not in str(exc):
+                raise
+            return super().request(method, params, time.monotonic() + 25)
+
 
 def same_implementation(saved, current):
     previous_runner = {**current, Path(__file__).name: PILOT_RUNNER_SHA256}
@@ -44,7 +52,7 @@ def same_implementation(saved, current):
 
 def reconnectable(error):
     return any(text in error.casefold() for text in (
-        "turn budget", "temporar", "disconnect", "overload", "deadline", "502", "503", "504",
+        "turn budget", "timed out", "temporar", "disconnect", "overload", "deadline", "502", "503", "504",
         "pipe closed", "server exited",
     ))
 
@@ -96,20 +104,23 @@ def run_batch(jobs, args, engine):
                             if retry < 2 and reconnectable(error):
                                 pending.put((job, retry + 1))
                                 break
-                            stop.set()
+                            if not reconnectable(error):
+                                stop.set()
                             return completed, error
                         row["codex_thread_id"] = trial.thread_id
                         write_json(path, row)
                         completed += 1
                         trial.close()
         except CodexUnavailable as error:
-            stop.set()
+            if not reconnectable(str(error)):
+                stop.set()
             return completed, str(error)
         return completed, None
 
     with ThreadPoolExecutor(max_workers=min(args.workers, len(jobs))) as pool:
         results = [future.result() for future in [pool.submit(worker) for _ in range(min(args.workers, len(jobs)))]]
-    return sum(n for n, _ in results), next((error for _, error in results if error), None)
+    completed = sum(n for n, _ in results)
+    return completed, next((error for _, error in results if error), None) if completed < len(jobs) else None
 
 
 def load_scored(out, tasks, annotations, rounds):
