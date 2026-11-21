@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from functools import partial
 import json
 from pathlib import Path
@@ -30,7 +31,8 @@ from workbooks import FUNCTIONS, calculation_engine
 
 
 PILOT_RUNNER_SHA256 = "96890772e38a7df26fac7abb73db7b67c555954eeb1b72acdf658e70d92c8b9b"
-IDLE_SECONDS = 42
+IDLE_SECONDS = 55
+TRIALS_PER_CONNECTION = 4
 
 
 class ReconnectingCodexServer(BenchmarkCodexServer):
@@ -115,11 +117,22 @@ def run_batch(jobs, args, engine):
         return completed, None
 
     count = min(args.workers, len(jobs))
-    try:
-        with ReconnectingCodexServer(args.codex, IDLE_SECONDS) as server, ThreadPoolExecutor(max_workers=count) as pool:
-            results = list(pool.map(worker, [server] * count))
-    except CodexUnavailable as error:
-        return 0, str(error)
+    slots = []
+    startup_error = None
+    with ExitStack() as stack:
+        for start in range(0, count, TRIALS_PER_CONNECTION):
+            try:
+                server = stack.enter_context(ReconnectingCodexServer(args.codex, IDLE_SECONDS))
+            except CodexUnavailable as error:
+                startup_error = str(error)
+                if not reconnectable(startup_error):
+                    return 0, startup_error
+            else:
+                slots.extend([server] * min(TRIALS_PER_CONNECTION, count - start))
+        if not slots:
+            return 0, startup_error
+        with ThreadPoolExecutor(max_workers=len(slots)) as pool:
+            results = list(pool.map(worker, slots))
     completed = sum(n for n, _ in results)
     return completed, next((error for _, error in results if error), None) if completed < len(jobs) else None
 
@@ -251,7 +264,8 @@ def run(args):
             write_json(manifest, config)
         write_json(args.out / "transport.json", {"runner_sha256": hashes[Path(__file__).name],
             "transport_sha256": file_hash(ROOT / "codex_benchmark_transport.py"),
-            "idle_seconds": IDLE_SECONDS, "workers": args.workers, "batch_size": args.batch_size})
+            "idle_seconds": IDLE_SECONDS, "trials_per_connection": TRIALS_PER_CONNECTION,
+            "workers": args.workers, "batch_size": args.batch_size})
         for number in rounds:
             for start in range(0, len(tasks), args.batch_size):
                 group = tasks[start:start + args.batch_size]
