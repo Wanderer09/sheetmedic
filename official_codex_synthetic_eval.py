@@ -28,6 +28,27 @@ from report import summary
 from workbooks import FUNCTIONS, calculation_engine
 
 
+PILOT_RUNNER_SHA256 = "96890772e38a7df26fac7abb73db7b67c555954eeb1b72acdf658e70d92c8b9b"
+IDLE_SECONDS = 42
+
+
+class IdleBoundCodexServer(CodexServer):
+    def receive(self, deadline):
+        return super().receive(min(deadline, time.monotonic() + IDLE_SECONDS))
+
+
+def same_implementation(saved, current):
+    previous_runner = {**current, Path(__file__).name: PILOT_RUNNER_SHA256}
+    return saved in (current, previous_runner)
+
+
+def reconnectable(error):
+    return any(text in error.casefold() for text in (
+        "turn budget", "temporar", "disconnect", "overload", "deadline", "502", "503", "504",
+        "pipe closed", "server exited",
+    ))
+
+
 def remaining_protocol():
     _, _, _, meta, original = load_protocol()
     audit, cohorts = read_inputs()
@@ -51,30 +72,36 @@ def result_path(out, round_number, method, task):
 def run_batch(jobs, args, engine):
     pending = Queue()
     for job in jobs:
-        pending.put(job)
+        pending.put((job, 0))
     stop = Event()
 
     def worker():
         completed = 0
         try:
-            with CodexServer(args.codex) as server:
-                while not stop.is_set():
-                    try:
-                        number, task, method, path = pending.get_nowait()
-                    except Empty:
-                        break
-                    trial = CodexTrial(server)
-                    limits = argparse.Namespace(**{**vars(args), "out": record_directory(args.out, number)})
-                    row = execute_official(task, method, trial, engine, limits)
-                    if trial.infrastructure_error:
-                        write_json(args.out / "interrupted" / f"run-{number}" / method / task["id"] /
-                            f"attempt-{time.time_ns()}.json", row)
-                        stop.set()
-                        return completed, trial.infrastructure_error
-                    row["codex_thread_id"] = trial.thread_id
-                    write_json(path, row)
-                    completed += 1
-                    trial.close()
+            while not stop.is_set():
+                with IdleBoundCodexServer(args.codex) as server:
+                    while not stop.is_set():
+                        try:
+                            job, retry = pending.get_nowait()
+                        except Empty:
+                            return completed, None
+                        number, task, method, path = job
+                        trial = CodexTrial(server)
+                        limits = argparse.Namespace(**{**vars(args), "out": record_directory(args.out, number)})
+                        row = execute_official(task, method, trial, engine, limits)
+                        error = trial.infrastructure_error
+                        if error:
+                            write_json(args.out / "interrupted" / f"run-{number}" / method / task["id"] /
+                                f"attempt-{time.time_ns()}.json", row)
+                            if retry < 2 and reconnectable(error):
+                                pending.put((job, retry + 1))
+                                break
+                            stop.set()
+                            return completed, error
+                        row["codex_thread_id"] = trial.thread_id
+                        write_json(path, row)
+                        completed += 1
+                        trial.close()
         except CodexUnavailable as error:
             stop.set()
             return completed, str(error)
@@ -153,6 +180,9 @@ def report(args, tasks, annotations, rounds, error, elapsed_s):
             trials = {task_id: [scored[method][n][task_id] for n in rounds] for task_id in repeats}
             lines.append("| " + " | ".join([LABELS[method], *result_columns(bucket_rows(trials, repeats))]) + " |")
     lines.extend(["", f"本次进程运行 {elapsed_s / 60:.1f} 分钟。"])
+    interruptions = sum(1 for _ in (args.out / "interrupted").rglob("*.json"))
+    if interruptions:
+        lines.extend(["", f"{interruptions} 次运行层中断保存在补跑记录中。计分结果来自完成的会话。"])
     if error:
         lines.extend(["", f"运行中断原因：{error}"])
     if args.mode == "full":
@@ -160,7 +190,7 @@ def report(args, tasks, annotations, rounds, error, elapsed_s):
     args.report.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     write_json(args.out / "progress.json", {"complete": complete, "expected_sessions": total,
         "evaluated_sessions": count, "model_turns": turns, "matched_first_round_tasks": len(pairs),
-        "matched_three_round_tasks": len(repeats), "error": error})
+        "matched_three_round_tasks": len(repeats), "interrupted_attempts": interruptions, "error": error})
     return complete
 
 
@@ -178,7 +208,7 @@ def run(args):
     else:
         pilot = json.loads((args.pilot_run / "manifest.json").read_text(encoding="utf-8"))
         ready = json.loads((args.pilot_run / "progress.json").read_text(encoding="utf-8"))
-        if pilot["implementation"] != hashes or not ready["complete"] or ready["evaluated_sessions"] != 30:
+        if not same_implementation(pilot["implementation"], hashes) or not ready["complete"] or ready["evaluated_sessions"] != 30:
             raise ValueError("Complete the pilot using the same implementation before starting the full batch")
     for key in ("max_turns", "max_seconds"):
         setattr(args, key, original[key])
@@ -194,15 +224,21 @@ def run(args):
         "engine_version": meta["engine"], "runtime_fingerprint": original["runtime_fingerprint"],
         "grading": original["grading"], "max_turns": args.max_turns, "max_seconds": args.max_seconds}
     manifest = args.out / "manifest.json"
-    if manifest.is_file() and json.loads(manifest.read_text(encoding="utf-8")) != config:
-        raise ValueError("Resume requires the same model, tasks, scorer and implementation")
+    if manifest.is_file():
+        saved = json.loads(manifest.read_text(encoding="utf-8"))
+        if ({**saved, "implementation": hashes} != config
+            or not same_implementation(saved["implementation"], hashes)):
+            raise ValueError("Resume requires the same model, tasks, scorer and implementation")
     started = time.monotonic()
     error = None
     with calculation_engine("libreoffice", args.soffice) as base:
         engine = OfficialArrayEngine(base)
         if engine.version != config["engine_version"]:
             raise ValueError("Use the original LibreOffice engine")
-        write_json(manifest, config)
+        if not manifest.is_file():
+            write_json(manifest, config)
+        write_json(args.out / "transport.json", {"runner_sha256": hashes[Path(__file__).name],
+            "idle_seconds": IDLE_SECONDS, "workers": args.workers, "batch_size": args.batch_size})
         for number in rounds:
             for start in range(0, len(tasks), args.batch_size):
                 group = tasks[start:start + args.batch_size]
