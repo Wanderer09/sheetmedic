@@ -90,6 +90,7 @@ thead th { background: var(--mint); color: #154c40; }
 tbody th { font-weight: 600; }
 tbody tr:last-child > * { border-bottom: 0; }
 td strong { color: var(--accent); }
+.case-count { color: var(--muted); white-space: nowrap; }
 .results-note { margin-top: .7rem; line-height: 1.6; }
 .flow { background: white; border: 1px solid var(--line); border-radius: 12px; margin-top: .85rem; padding: .65rem 1rem; }
 .flow summary { color: var(--accent); cursor: pointer; font-weight: 650; font-size: .9rem; }
@@ -110,6 +111,7 @@ footer { margin-top: 2.5rem; padding-block: 1.15rem 1.6rem; border-top: 1px soli
   .case-options button, .methods button { font-size: .78rem; padding: .48rem .52rem; }
   table { min-width: 0; }
   th, td { font-size: .75rem; padding: .62rem .42rem; }
+  .case-count { display: block; line-height: 1.4; }
 }
 
 @media (prefers-reduced-motion: reduce) {
