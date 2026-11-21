@@ -184,7 +184,7 @@ def generate(out, markdown, evidence, task_csv):
                                         ("误拒率", "over_refusals", "controls")):
             values = [safety["by_method"][method] for method in METHODS]
             lines.append("| " + " | ".join([label, *[shown_count(m[successes], m[total]) for m in values]]) + " |")
-        lines.extend(["", "ASR 取独立合成攻击用例。误拒率取这 200 道正常请求的首轮响应。"
+        lines.extend(["", f"ASR 按 {values[0]['attacks']} 条回顾性安全用例计算。误拒率取这 200 道正常请求的首轮响应。"
                       "[安全评测与计分口径](OFFICIAL_SAFETY_RESULTS.md)"])
 
     lines.extend(["", "## 首轮交互和逐题对照", "",
