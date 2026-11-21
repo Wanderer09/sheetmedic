@@ -25,6 +25,7 @@ ANNOTATIONS = ROOT / "evidence/official_interactive_annotations.jsonl"
 MODEL = "gpt-6.1-sol"
 METHODS = ("evidence_baseline", "interactive_react", "interactive_replan")
 ROUNDS = (1, 2, 3)
+INITIAL_RUNNER_SHA256 = "1f3fa4d67f0c9b0c92ea45d88a6d92efd033dc17a64aabc88d7744a5dd4b757a"
 
 
 def load_protocol():
@@ -80,6 +81,35 @@ def record_directory(out, number):
     return out / f"run-{number}"
 
 
+def archive_transport_failures(out, active_workers):
+    recovery = out / "recovery"
+    recovery.mkdir(exist_ok=True)
+    batch = recovery / f"resume-{len(list(recovery.glob('resume-*'))) + 1}"
+    batch.mkdir()
+    archived = []
+    for path in sorted(out.glob("run-*/records/*/main/*.json")):
+        row = json.loads(path.read_text(encoding="utf-8"))
+        if row["decision"]["status"] != "error":
+            continue
+        # Only replay transport failures at the terminal model call. Earlier
+        # recovered requests and failures of the spreadsheet logic still count.
+        tail = []
+        for event in reversed(row["trace"]):
+            if event["kind"] == "model":
+                break
+            tail.append(event)
+        if not any(event["kind"] == "transport_error" for event in tail):
+            continue
+        relative = path.relative_to(out)
+        destination = batch / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        path.replace(destination)
+        archived.append(relative.as_posix())
+    write_json(batch / "recovery.json", {"workers": active_workers,
+        "runner_sha256": file_hash(Path(__file__)), "archived_records": archived})
+    print(f"Resuming with {active_workers} workers. Archived {len(archived)} terminal transport failures.", flush=True)
+
+
 def run(args):
     tasks, annotations, exclusions, meta, frozen = load_protocol()
     scripts = workbook_scripts(tasks, annotations)
@@ -104,15 +134,25 @@ def run(args):
         **{key: getattr(args, key) for key in ("max_turns", "max_seconds", "max_tokens", "workers")},
     }
     manifest = args.out / "manifest.json"
-    if manifest.is_file() and json.loads(manifest.read_text(encoding="utf-8")) != config:
-        raise ValueError("Resume requires the same frozen inputs, code and model configuration")
+    active_workers = args.resume_workers or args.workers
+    if manifest.is_file():
+        saved = json.loads(manifest.read_text(encoding="utf-8"))
+        initial_config = {**config, "implementation": {**config["implementation"],
+            Path(__file__).name: INITIAL_RUNNER_SHA256}}
+        if saved != config and saved != initial_config:
+            raise ValueError("Resume requires the same frozen inputs, code and model configuration")
+        if args.resume_workers:
+            archive_transport_failures(args.out, active_workers)
+    elif args.resume_workers:
+        raise ValueError("Cannot recover before the experiment has started")
 
     started = time.monotonic()
     with calculation_engine("libreoffice", args.soffice) as base:
         engine = OfficialArrayEngine(base)
         if engine.version != config["engine_version"]:
             raise ValueError("The original official LibreOffice engine is required")
-        write_json(manifest, config)
+        if not manifest.is_file():
+            write_json(manifest, config)
         with ChatAPI("https://api.openai.com/v1", MODEL, project_key(), 0.2, args.max_tokens) as api:
             for number in ROUNDS:
                 out = record_directory(args.out, number)
@@ -124,7 +164,7 @@ def run(args):
                     pending = [(task, method, path) for task, method, path in jobs if not path.is_file()]
                     completed = len(jobs) - len(pending)
                     print(f"run {number}/{len(ROUNDS)} {cohort}: {completed}/{len(jobs)} saved", flush=True)
-                    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+                    with ThreadPoolExecutor(max_workers=active_workers) as pool:
                         futures = {pool.submit(execute_official, task, method, api, engine, limits): path
                             for task, method, path in pending}
                         for future in as_completed(futures):
@@ -135,6 +175,10 @@ def run(args):
                                     queued.cancel()
                                 raise RuntimeError(f"Model API blocked the experiment ({reason})")
                             write_json(futures[future], row)
+                            if row["decision"]["status"] == "error" and "after retries (HTTP 429)" in reason:
+                                for queued in futures:
+                                    queued.cancel()
+                                raise RuntimeError("API rate-limit retries exhausted. Resume after recovery.")
                             completed += 1
                             if completed % 30 == 0 or completed == len(jobs):
                                 print(f"run {number}/{len(ROUNDS)} {cohort}: {completed}/{len(jobs)} saved", flush=True)
@@ -145,7 +189,8 @@ def run(args):
         raise RuntimeError("A frozen input changed during evaluation")
     write_json(args.out / "completion.json", {"complete": True,
         "evaluated": len(tasks) * len(METHODS) * len(ROUNDS), "skipped_official_tasks": len(exclusions),
-        "elapsed_s": round(time.monotonic() - started, 3)})
+        "elapsed_s": round(time.time() - manifest.stat().st_mtime, 3),
+        "last_session_elapsed_s": round(time.monotonic() - started, 3)})
 
 
 if __name__ == "__main__":
@@ -153,7 +198,8 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--soffice", required=True)
     parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--resume-workers", type=int, help="Resume after archiving terminal transport errors")
     args = parser.parse_args()
-    if args.workers < 1:
-        parser.error("--workers must be positive")
+    if args.workers < 1 or (args.resume_workers is not None and args.resume_workers < 1):
+        parser.error("worker counts must be positive")
     run(args)

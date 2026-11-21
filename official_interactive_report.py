@@ -34,6 +34,7 @@ def load_results(out, tasks, annotations, exclusions):
     records = {name: {task_id: [] for task_id in ids} for name in METHODS}
     response_ids = set()
     api_errors = Counter()
+    transport_retries = Counter()
     for number in ROUNDS:
         for method in METHODS:
             for row in read_runs(record_directory(out, number), ids, method, "main"):
@@ -44,6 +45,8 @@ def load_results(out, tasks, annotations, exclusions):
                     raise ValueError(f"Baseline tool/turn mismatch on {task_id}")
                 asks, answered = check_asks(row, annotations[task_id])
                 for e in row["trace"]:
+                    if e["kind"] == "transport_error":
+                        transport_retries[(method, e["error"])] += 1
                     if e["kind"] != "model":
                         continue
                     if not e.get("api"):
@@ -57,7 +60,7 @@ def load_results(out, tasks, annotations, exclusions):
                         raise ValueError(f"Duplicate or missing model response on {task_id}")
                     response_ids.add(response_id)
                 records[method][task_id].append({**row, "asked": bool(asks), "answered": answered})
-    return records, manifest, done, len(response_ids), api_errors
+    return records, manifest, done, len(response_ids), api_errors, transport_retries
 
 
 def shown_count(numerator, denominator):
@@ -104,7 +107,9 @@ def write_task_table(path, tasks, annotations, exclusions, records):
 
 def generate(out, markdown, evidence, task_csv):
     tasks, annotations, exclusions, _, _ = load_protocol()
-    records, manifest, done, model_calls, api_errors = load_results(out, tasks, annotations, exclusions)
+    records, manifest, done, model_calls, api_errors, transport_retries = load_results(out, tasks, annotations, exclusions)
+    recovery = [json.loads(path.read_text(encoding="utf-8"))
+                for path in sorted((out / "recovery").glob("resume-*/recovery.json"))]
     seed_count = sum(task["cohort"] == "seed" for task in tasks)
     synth_count = len(tasks) - seed_count
     scripts = sum("reply" in row for row in annotations.values())
@@ -140,8 +145,8 @@ def generate(out, markdown, evidence, task_csv):
     lines.extend(["", "## 首轮交互和逐题对照", "",
         f"评测前固定的标签中，有 {scripts} 道题提供了可用的脚本回复。"
         "收到回复并通过只统计完整的提问、回复和修复链路。明确题被问时不会提供额外事实。", "",
-        "| 样本 | 方法 | 需澄清题提问 | 收到回复 | 收到回复并通过 | 明确题仍提问 | 仅 agent 通过 | 仅 baseline 通过 |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"])
+        "| 样本 | 方法 | 需澄清题提问 | 收到回复 | 收到回复并通过 | 明确题仍提问 | 仅 agent 通过 | 其中收到回复 | 仅 baseline 通过 |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"])
     paired = {}
     for cohort in ("all", "seed", "synthetic"):
         ids = [task["id"] for task in tasks if cohort == "all" or task["cohort"] == cohort]
@@ -151,10 +156,12 @@ def generate(out, markdown, evidence, task_csv):
             clear = buckets[cohort]["clear"][method]
             agent_only = [i for i in ids if records[method][i][0]["passed"] and not records[key][i][0]["passed"]]
             baseline_only = [i for i in ids if records[key][i][0]["passed"] and not records[method][i][0]["passed"]]
-            paired[cohort][method] = {"agent_only": agent_only, "baseline_only": baseline_only}
+            agent_only_answered = [i for i in agent_only if records[method][i][0]["answered"]]
+            paired[cohort][method] = {"agent_only": agent_only, "agent_only_answered": agent_only_answered,
+                                      "baseline_only": baseline_only}
             columns = [COHORT_LABELS[cohort], LABELS[method], f"{got['asked']}/{got['count']}",
                 str(got["answered"]), str(got["answered_and_passed"]), f"{clear['asked']}/{clear['count']}",
-                str(len(agent_only)), str(len(baseline_only))]
+                str(len(agent_only)), str(len(agent_only_answered)), str(len(baseline_only))]
             lines.append("| " + " | ".join(columns) + " |")
     lines.extend(["", f"[逐题记录和翻转清单](evidence/{task_csv.name})包含三轮 P/F 结局。"
         "同一题同时出现 P 和 F 即为翻转。", "", "## 范围和参考差异", ""])
@@ -162,17 +169,26 @@ def generate(out, markdown, evidence, task_csv):
         lines.append(f"- `{row['id']}` 的官方参考公式无法执行（{', '.join(row['reasons'])}），记为排除。")
     lines.extend(["", "需澄清／明确是项目根据公开题面、工作簿和修复资料作出的标注。"
         "回复根据官方参考的意图撰写，只在相关提问后送达。原题明确给出一种输出但发布参考与之冲突时，"
-        "排序和得分沿用官方参考口径，相关题号见逐题标签。"
+        "得分沿用官方参考口径，相关题号见逐题标签。"
         "合成集按难度定向选取，结论适用于本次样本。", "",
-        f"执行引擎为 {manifest['engine_version']}。并发 {manifest['workers']}，"
-        f"本次运行用时 {done['elapsed_s'] / 60:.1f} 分钟。"
-        f"未成功返回的模型轮次 {sum(api_errors.values())} 次，任务结局按原评分输出保留。", "",
-        "[评测方案](OFFICIAL_INTERACTIVE_PROTOCOL.md) · [逐题标签及脚本](evidence/official_interactive_annotations.jsonl)", ""])
+        f"执行引擎为 {manifest['engine_version']}。首轮并发 {manifest['workers']}，"
+        f"从启动到完成历时 {done['elapsed_s'] / 60:.1f} 分钟。"
+        f"记录了 {sum(transport_retries.values())} 次瞬时传输异常和 {sum(api_errors.values())} 次最终未成功返回的模型轮次。"
+        "耗时包含重试等待，任务结局按原评分输出保留。", "",
+        ])
+    if recovery:
+        workers = "、".join(str(batch["workers"]) for batch in recovery)
+        failed_sessions = sum(len(batch["archived_records"]) for batch in recovery)
+        lines.extend([f"服务限流后改用 {workers} 并发恢复。{failed_sessions} 次在模型请求阶段因传输失败终止的会话另行归档，"
+                      "对应位置补跑。已完成的任务和模型给出的失败结果保留。", ""])
+    lines.extend(["[评测方案](OFFICIAL_INTERACTIVE_PROTOCOL.md) · [逐题标签及脚本](evidence/official_interactive_annotations.jsonl)", ""])
     evidence.parent.mkdir(parents=True, exist_ok=True)
     task_csv.parent.mkdir(parents=True, exist_ok=True)
     write_task_table(task_csv, tasks, annotations, exclusions, records)
-    write_json(evidence, {"manifest": manifest, "completion": done, "model_calls": model_calls,
+    write_json(evidence, {"manifest": manifest, "completion": done, "model_calls": model_calls, "recovery": recovery,
         "api_errors": [{"method": method, "reason": reason, "turns": n} for (method, reason), n in api_errors.items()],
+        "transport_errors": [{"method": method, "reason": reason, "attempts": n}
+                             for (method, reason), n in transport_retries.items()],
         "buckets": buckets, "paired": paired})
     markdown.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
