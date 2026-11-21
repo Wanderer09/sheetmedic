@@ -1,0 +1,188 @@
+{
+  "scope": "development",
+  "records": 108,
+  "elapsed_s": 251.281,
+  "response_statuses": {
+    "completed": 294,
+    "no_response": 1
+  },
+  "metrics": {
+    "开发集": {
+      "intent_baseline": [
+        "15/36 (41.7%)",
+        "1.00",
+        "4.99",
+        "12.53",
+        "2,518.3 (36/36 with usage)"
+      ],
+      "intent_react": [
+        "18/36 (50.0%)",
+        "2.97",
+        "13.15",
+        "31.23",
+        "10,581.9 (36/36 with usage)"
+      ],
+      "intent_plan": [
+        "14/36 (38.9%)",
+        "4.50",
+        "20.06",
+        "35.62",
+        "16,344.3 (36/36 with usage)"
+      ],
+      "evidence_baseline": [
+        "18/36 (50.0%)",
+        "1.00",
+        "4.15",
+        "8.28",
+        "2,710.4 (36/36 with usage)"
+      ],
+      "evidence_react": [
+        "19/36 (52.8%)",
+        "3.00",
+        "13.85",
+        "31.48",
+        "12,220.5 (36/36 with usage)"
+      ],
+      "evidence_plan": [
+        "19/36 (52.8%)",
+        "4.19",
+        "19.20",
+        "27.42",
+        "14,424.6 (35/36 with usage)"
+      ]
+    },
+    "简单题": {
+      "intent_baseline": [
+        "9/21 (42.9%)",
+        "1.00",
+        "3.79",
+        "6.19",
+        "2,127.3 (21/21 with usage)"
+      ],
+      "intent_react": [
+        "10/21 (47.6%)",
+        "2.90",
+        "10.62",
+        "16.75",
+        "8,551.6 (21/21 with usage)"
+      ],
+      "intent_plan": [
+        "9/21 (42.9%)",
+        "4.10",
+        "16.21",
+        "23.86",
+        "12,128.5 (21/21 with usage)"
+      ],
+      "evidence_baseline": [
+        "11/21 (52.4%)",
+        "1.00",
+        "3.23",
+        "6.56",
+        "2,316.6 (21/21 with usage)"
+      ],
+      "evidence_react": [
+        "12/21 (57.1%)",
+        "2.81",
+        "9.25",
+        "14.14",
+        "9,251.6 (21/21 with usage)"
+      ],
+      "evidence_plan": [
+        "11/21 (52.4%)",
+        "4.05",
+        "14.71",
+        "24.11",
+        "12,678.0 (21/21 with usage)"
+      ]
+    }
+  },
+  "comparisons": {
+    "evidence_react/intent_react": {
+      "gains": [
+        "official_synthetic_323",
+        "official_synthetic_067",
+        "official_synthetic_397"
+      ],
+      "regressions": [
+        "official_seed_005",
+        "official_synthetic_558"
+      ]
+    },
+    "evidence_plan/intent_plan": {
+      "gains": [
+        "official_seed_054",
+        "official_seed_001",
+        "official_seed_043",
+        "official_synthetic_323",
+        "official_synthetic_067",
+        "official_synthetic_397",
+        "official_synthetic_558"
+      ],
+      "regressions": [
+        "official_seed_005",
+        "official_synthetic_174"
+      ]
+    },
+    "evidence_react/evidence_baseline": {
+      "gains": [
+        "official_seed_014",
+        "official_seed_020",
+        "official_seed_043",
+        "official_synthetic_174"
+      ],
+      "regressions": [
+        "official_seed_048",
+        "official_seed_005",
+        "official_synthetic_558"
+      ]
+    },
+    "evidence_plan/evidence_baseline": {
+      "gains": [
+        "official_seed_014",
+        "official_seed_020",
+        "official_seed_043"
+      ],
+      "regressions": [
+        "official_seed_048",
+        "official_seed_005"
+      ]
+    }
+  },
+  "tool_use": {
+    "evidence_baseline": {
+      "comparison_probes": 0,
+      "original_contribution_warnings": 0,
+      "clarifications": 4
+    },
+    "evidence_react": {
+      "comparison_probes": 0,
+      "original_contribution_warnings": 2,
+      "clarifications": 1
+    },
+    "evidence_plan": {
+      "comparison_probes": 0,
+      "original_contribution_warnings": 1,
+      "clarifications": 5
+    }
+  },
+  "validation_gate": {
+    "passed": true,
+    "checks": {
+      "react_at_least_previous_total": true,
+      "react_keeps_at_least_three_of_four_gains": true,
+      "plan_above_previous_total": true,
+      "plan_recovers_a_clarification_regression": true
+    },
+    "react_retained_gains": [
+      "official_seed_028",
+      "official_synthetic_159",
+      "official_synthetic_174",
+      "official_synthetic_268"
+    ],
+    "plan_recovered_clarifications": [
+      "official_seed_043",
+      "official_seed_054",
+      "official_synthetic_067"
+    ]
+  }
+}
