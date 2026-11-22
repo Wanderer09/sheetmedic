@@ -115,10 +115,16 @@
             </div>
             <h3>{{ turn.question }}</h3>
             <p>{{ turn.reason }}</p>
+            {% if turn.original_formula %}
+            <dl class="calculation original">
+              <div><dt>Original formula</dt><dd><code>{{ turn.original_formula }}</code></dd></div>
+              <div><dt>Original value</dt><dd>{{ '(blank)' if turn.original_value is none or turn.original_value == '' else turn.original_value }}</dd></div>
+            </dl>
+            {% endif %}
             {% if turn.verified %}
             <dl class="calculation">
-              <div><dt>Formula</dt><dd><code>{{ turn.formula }}</code></dd></div>
-              <div><dt>Current value</dt><dd>{{ '(blank)' if turn.value is none or turn.value == '' else turn.value }}</dd></div>
+              <div><dt>Repaired formula</dt><dd><code>{{ turn.formula }}</code></dd></div>
+              <div><dt>Recalculated value</dt><dd>{{ '(blank)' if turn.value is none or turn.value == '' else turn.value }}</dd></div>
             </dl>
             {% endif %}
             {% if turn.steps %}
@@ -130,7 +136,7 @@
                   <span>{{ step.result.error }}</span>
                   {% elif step.name == 'read_range' and step.result %}
                   <span>{{ step.result.sheet }}!{{ step.result.range }}</span>
-                  {% elif step.name == 'try_formula' and step.result %}
+                  {% elif step.name in ['try_formula', 'test_formula', 'probe_formula', 'inspect_calculation'] and step.result %}
                   <span>{{ '(blank)' if step.result.value is none or step.result.value == '' else step.result.value }}</span>
                   {% endif %}
                 </li>

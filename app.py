@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import secrets
 import sqlite3
+import time
 
 from flask import Flask, Response, flash, redirect, render_template, request, send_file, session, url_for
 from openpyxl import Workbook, load_workbook
@@ -62,6 +63,9 @@ class WorkspaceStore:
                 sid TEXT PRIMARY KEY, filename TEXT NOT NULL, workbook BLOB NOT NULL,
                 details TEXT NOT NULL, turns TEXT NOT NULL, revision INTEGER NOT NULL
             )""")
+            db.execute("""CREATE TABLE IF NOT EXISTS live_runs (
+                hour INTEGER PRIMARY KEY, used INTEGER NOT NULL
+            )""")
 
     @contextmanager
     def connection(self):
@@ -98,6 +102,15 @@ class WorkspaceStore:
         with self.connection() as db:
             db.execute("DELETE FROM workspace WHERE sid=?", (sid,))
 
+    def claim_run(self, limit):
+        hour = int(time.time() // 3600)
+        with self.connection() as db:
+            db.execute("DELETE FROM live_runs WHERE hour < ?", (hour,))
+            cursor = db.execute("""INSERT INTO live_runs VALUES (?, 1)
+                ON CONFLICT(hour) DO UPDATE SET used=live_runs.used+1 WHERE live_runs.used < ?""",
+                (hour, limit))
+            return cursor.rowcount == 1
+
 
 def safe_error(error):
     if isinstance(error, (UploadError, ModelError, ValueError)):
@@ -116,8 +129,10 @@ def repair_workbook(data, sheet, cell, question, related, history, allow_write, 
         source.write_bytes(data)
         book = load_workbook(source)
         try:
-            if book[sheet][cell].data_type != "f":
+            target = book[sheet][cell]
+            if target.data_type != "f":
                 raise UploadError("The target cell must contain an existing formula.")
+            original_formula = target.value if isinstance(target.value, str) else getattr(target.value, "text", None)
         finally:
             book.close()
         with calculation_engine(engine_name, soffice) as engine:
@@ -141,6 +156,7 @@ def repair_workbook(data, sheet, cell, question, related, history, allow_write, 
         ]
         return result_file.read_bytes(), {
             "question": question, "sheet": sheet, "cell": cell, "status": decision.status,
+            "original_formula": original_formula, "original_value": before.error or before.value,
             "formula": decision.formula, "reason": decision.reason, "value": result["value"] if result else None,
             "verified": decision.status == "repair" and result is not None and not result["error"],
             "steps": steps, "related": list(related),
@@ -156,6 +172,7 @@ def create_app(settings=None):
         SESSION_COOKIE_SECURE=os.getenv("SHEETMEDIC_SECURE_COOKIE") == "1",
         STATE_PATH=os.getenv("SHEETMEDIC_STATE_PATH", str(PROJECT_ROOT / ".scratch/app/state.sqlite3")),
         ACCESS_CODE=os.getenv("SHEETMEDIC_ACCESS_CODE"),
+        RUNS_PER_HOUR=int(os.getenv("SHEETMEDIC_RUNS_PER_HOUR", "0")),
         ENGINE=os.getenv("SHEETMEDIC_ENGINE", "excel" if os.name == "nt" else "libreoffice"),
         SOFFICE=os.getenv("SHEETMEDIC_SOFFICE", "soffice"),
         MODEL=os.getenv("SHEETMEDIC_MODEL", DEFAULT_MODEL),
@@ -243,6 +260,10 @@ def create_app(settings=None):
             return ChatAPI(app.config["MODEL_BASE"], app.config["MODEL"], project_key(), 0.2, 1400)
 
         try:
+            limit = app.config["RUNS_PER_HOUR"]
+            if limit > 0 and not store.claim_run(limit):
+                flash("The live demo has reached this hour's limit. Try again next hour.")
+                return redirect(url_for("index"))
             data, turn = repair_workbook(
                 entry["workbook"], sheet, cell, question, related, previous, allow_write,
                 engine_name=app.config["ENGINE"], soffice=app.config["SOFFICE"], make_api=make_api,
