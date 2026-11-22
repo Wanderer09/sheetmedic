@@ -21,5 +21,7 @@
 !sheetagent_adapter.py
 !templates/
 !templates/index.html
+!templates/_sheet_preview.html
 !static/
 !static/sheetmedic.css
+!static/workspace.js

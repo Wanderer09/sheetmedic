@@ -14,7 +14,7 @@ import time
 
 from flask import Flask, Response, flash, redirect, render_template, request, send_file, session, url_for
 from openpyxl import Workbook, load_workbook
-from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
+from openpyxl.utils.cell import column_index_from_string, coordinate_from_string, get_column_letter, range_boundaries
 from werkzeug.utils import secure_filename
 
 from repair import DEFAULT_MODEL, ChatAPI, ModelError, Request, project_key
@@ -39,6 +39,42 @@ DEMOS = {
         "question": "Fix the return rate. Divide returns by units shipped and show 'No units' when the divisor is zero.",
     },
 }
+CELL_ADDRESS = re.compile(r"[A-Z]{1,3}[1-9]\d{0,4}")
+
+
+def sheet_preview(entry, sheet, address):
+    address = address.strip().upper()
+    _, _, last_column, last_row = range_boundaries(sheet["range"])
+    selected = None
+    if CELL_ADDRESS.fullmatch(address):
+        letter, row = coordinate_from_string(address)
+        column = column_index_from_string(letter)
+        if 1 <= row <= last_row and 1 <= column <= last_column:
+            selected = (row, column)
+    row, column = selected or (1, 1)
+    top = min(max(1, row - 2), max(1, last_row - 5))
+    left = min(max(1, column - 2), max(1, last_column - 5))
+    bottom, right = min(last_row, top + 5), min(last_column, left + 5)
+    columns = [get_column_letter(i) for i in range(left, right + 1)]
+    book = load_workbook(BytesIO(entry["workbook"]), read_only=True, keep_links=False)
+    rows = []
+    target = None
+    try:
+        cells = book[sheet["name"]].iter_rows(min_row=top, max_row=bottom, min_col=left, max_col=right)
+        for row_number, row_cells in enumerate(cells, start=top):
+            values = []
+            for letter, cell in zip(columns, row_cells):
+                cell_address = f"{letter}{row_number}"
+                value = "" if cell.value is None else str(cell.value)
+                item = {"address": cell_address, "value": value, "formula": cell.data_type == "f"}
+                if selected and cell_address == address:
+                    target = item
+                values.append(item)
+            rows.append({"number": row_number, "cells": values})
+    finally:
+        book.close()
+    return {"name": sheet["name"], "range": f"{columns[0]}{top}:{columns[-1]}{bottom}",
+            "columns": columns, "rows": rows, "target": target}
 
 
 def demo_bytes(spec):
@@ -204,7 +240,26 @@ def create_app(settings=None):
 
     @app.get("/")
     def index():
-        return render_template("index.html", demos=DEMOS, entry=state())
+        entry = state()
+        preview = None
+        if entry:
+            details = entry["details"]
+            sheet = next((sheet for sheet in details["sheets"] if sheet["name"] == details["sheet"]),
+                         details["sheets"][0])
+            preview = sheet_preview(entry, sheet, details["cell"])
+        return render_template("index.html", demos=DEMOS, entry=entry, preview=preview)
+
+    @app.get("/preview")
+    def preview():
+        entry = state()
+        if entry is None:
+            return ("Load a workbook first.", 404)
+        sheets = entry["details"]["sheets"]
+        index = request.args.get("sheet", 0, type=int)
+        if not 0 <= index < len(sheets):
+            return ("Worksheet not found.", 404)
+        preview = sheet_preview(entry, sheets[index], request.args.get("cell", ""))
+        return render_template("_sheet_preview.html", preview=preview), 200, {"Cache-Control": "no-store"}
 
     @app.post("/demo/<demo>")
     def select_demo(demo):
@@ -247,7 +302,7 @@ def create_app(settings=None):
         question = request.form.get("question", "").strip()
         related = sorted(set(request.form.getlist("related")) - {sheet})
         allow_write = request.form.get("mode") != "diagnose"
-        if not re.fullmatch(r"[A-Z]{1,3}[1-9]\d{0,4}", cell) or not 1 <= len(question) <= 2000:
+        if not CELL_ADDRESS.fullmatch(cell) or not 1 <= len(question) <= 2000:
             flash("Enter the formula cell and a request under 2,000 characters.")
             return redirect(url_for("index"))
         previous = [
@@ -275,6 +330,8 @@ def create_app(settings=None):
             details = entry["details"] | {"sheet": sheet, "cell": cell, "question": "", "related": related}
             if not store.advance(entry, data, details, (entry["turns"] + [turn])[-12:]):
                 flash("The workbook changed in another request. Review the current session before retrying.")
+            else:
+                return redirect(url_for("index", _anchor="results"))
         return redirect(url_for("index"))
 
     @app.get("/download")

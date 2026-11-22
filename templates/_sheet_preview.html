@@ -1,0 +1,34 @@
+<div class="sheet-caption">
+  <strong>{{ preview.name }}</strong><span>{{ preview.range }}</span>
+</div>
+<div class="formula-bar">
+  <span class="cell-address">{{ preview.target.address if preview.target else '—' }}</span>
+  <span class="formula-mark" aria-hidden="true">ƒx</span>
+  <code>{{ (preview.target.value or '(blank)') if preview.target else 'Select a formula cell' }}</code>
+</div>
+<div class="sheet-scroll" tabindex="0" aria-label="Worksheet cells">
+  <table class="sheet-grid" aria-label="{{ preview.name }} cells {{ preview.range }}">
+    <thead>
+      <tr><th scope="col"><span class="sr-only">Row</span></th>
+        {% for column in preview.columns %}<th scope="col">{{ column }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in preview.rows %}
+      <tr>
+        <th scope="row">{{ row.number }}</th>
+        {% for cell in row.cells %}
+        {% set selected = preview.target and cell.address == preview.target.address %}
+        <td class="{{ 'selected' if selected else '' }}{% if cell.formula %} formula-cell{% endif %}">
+          {% if cell.formula %}
+          <button type="button" class="sheet-cell" data-cell="{{ cell.address }}" aria-label="Select {{ cell.address }}" aria-pressed="{{ 'true' if selected else 'false' }}" title="{{ cell.value }}">{{ cell.value }}</button>
+          {% else %}
+          <span class="cell-content" title="{{ cell.value }}">{{ cell.value }}</span>
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

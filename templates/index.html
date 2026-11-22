@@ -3,33 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SheetMedic</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='sheetmedic.css') }}">
+  <meta name="description" content="Repair spreadsheet formulas and check the recalculated result in the SheetMedic live demo.">
+  <title>SheetMedic · Formula repair</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='sheetmedic.css', v=2) }}">
+  <script defer src="{{ url_for('static', filename='workspace.js') }}"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="shell brand-row">
-      <a class="brand" href="{{ url_for('index') }}"><span class="mark" aria-hidden="true">Σ</span> SheetMedic</a>
-      {% if entry %}
-      <form method="post" action="{{ url_for('clear') }}">
-        <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
-        <button class="quiet" type="submit">Clear session</button>
-      </form>
-      {% endif %}
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        SheetMedic
+      </a>
+      <nav aria-label="Demo">
+        <a class="nav-link" href="https://wanderer09.github.io/sheetmedic/">Evaluation replay ↗</a>
+        {% if entry %}
+        <form method="post" action="{{ url_for('clear') }}">
+          <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
+          <button class="quiet" type="submit">Clear session</button>
+        </form>
+        {% endif %}
+      </nav>
     </div>
   </header>
   <main class="shell">
-    <div class="hero">
-      <h1>Fix spreadsheet formulas</h1>
-      <p>Choose the cell with the formula error, describe the result you want, and check what the repair calculates.</p>
-    </div>
+    <header class="page-heading">
+      <div>
+        <h1>Spreadsheet formula repair</h1>
+        <p>Choose a formula cell, describe what it should calculate, and check the result.</p>
+      </div>
+      <span class="live-label"><span aria-hidden="true"></span>Live demo</span>
+    </header>
+
     {% for message in get_flashed_messages() %}
     <p class="notice" role="alert">{{ message }}</p>
     {% endfor %}
+
     <div class="workspace">
       <aside class="rail" aria-label="Workbook controls">
-        <section class="panel">
-          <h2>Workbook</h2>
+        <section class="panel workbook-panel" aria-labelledby="workbook-heading">
+          <h2 id="workbook-heading">Workbook</h2>
           {% if entry %}
           <div class="file">
             <span class="file-ext">XLSX</span>
@@ -37,46 +50,59 @@
               <span>{{ entry.details.sheets|length }} {{ 'sheet' if entry.details.sheets|length == 1 else 'sheets' }}</span>
             </div>
           </div>
-          <a class="button secondary" href="{{ url_for('download') }}">Download workbook</a>
+          <a class="button secondary download" href="{{ url_for('download') }}">Download workbook <span aria-hidden="true">↓</span></a>
           {% endif %}
           <form class="upload" method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
             <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
-            <label for="workbook">{{ 'Replace workbook' if entry else 'Choose a workbook' }}</label>
-            <input type="file" name="workbook" id="workbook" accept=".xlsx" required>
-            <span class="hint">.xlsx, up to 4 MB</span>
-            <button class="secondary" type="submit">Load workbook</button>
+            <label for="workbook">{{ 'Replace workbook' if entry else 'Upload a workbook' }}</label>
+            <input type="file" name="workbook" id="workbook" accept=".xlsx" required aria-describedby="upload-hint">
+            <p class="hint" id="upload-hint">.xlsx, up to 4 MB</p>
+            <button class="{{ 'secondary' if entry else 'primary' }}" type="submit">Load workbook</button>
           </form>
         </section>
-        <section class="panel demos">
-          <h2>Try a sample</h2>
-          <form method="post" action="{{ url_for('select_demo', demo='salary') }}">
+
+        <section class="panel demos" aria-labelledby="sample-heading">
+          <h2 id="sample-heading">Sample workbooks</h2>
+          {% for key, sample in demos.items() %}
+          <form method="post" action="{{ url_for('select_demo', demo=key) }}">
             <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
-            <button type="submit"><strong>Payroll summary</strong><span>Repair a salary total with a broken reference.</span></button>
+            <button class="sample" type="submit">
+              <span><strong>{{ sample.label }}</strong>
+                <span class="hint">{{ 'Fix a broken salary reference' if key == 'salary' else 'Handle zero shipments' }}</span>
+              </span>
+              <span class="sample-arrow" aria-hidden="true">↗</span>
+            </button>
           </form>
-          <form method="post" action="{{ url_for('select_demo', demo='returns') }}">
-            <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
-            <button type="submit"><strong>Return rate</strong><span>Handle a ratio when no units have shipped.</span></button>
-          </form>
+          {% endfor %}
         </section>
       </aside>
+
       <div class="main-column">
-        <section class="panel repair-panel">
-          <h2>{{ 'Repair request' if entry else 'Start with a workbook' }}</h2>
-          {% if entry %}
-          <form method="post" action="{{ url_for('ask') }}">
+        {% if entry %}
+        <section class="panel sheet-panel" aria-labelledby="preview-heading">
+          <h2 id="preview-heading">Worksheet preview</h2>
+          <div id="sheet-preview" data-url="{{ url_for('preview') }}">
+            {% include '_sheet_preview.html' %}
+          </div>
+          <p id="preview-status" class="hint preview-status" role="status">Click a formula cell to select it for repair.</p>
+        </section>
+
+        <section class="panel repair-panel" aria-labelledby="repair-heading">
+          <h2 id="repair-heading">{{ 'Follow-up request' if entry.turns else 'Repair request' }}</h2>
+          <form id="repair-form" method="post" action="{{ url_for('ask') }}">
             <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
             <div class="repair-fields">
               <div>
                 <label for="sheet">Worksheet</label>
                 <select name="sheet" id="sheet">
                   {% for sheet in entry.details.sheets %}
-                  <option value="{{ sheet.name }}" {% if entry.details.sheet == sheet.name %}selected{% endif %}>{{ sheet.name }} · {{ sheet.range }}</option>
+                  <option value="{{ sheet.name }}" {% if entry.details.sheet == sheet.name %}selected{% endif %}>{{ sheet.name }}</option>
                   {% endfor %}
                 </select>
               </div>
               <div>
                 <label for="cell">Formula cell</label>
-                <input type="text" name="cell" id="cell" placeholder="D2" value="{{ entry.details.cell }}" required maxlength="8">
+                <input type="text" name="cell" id="cell" placeholder="E2" value="{{ entry.details.cell }}" required maxlength="8" spellcheck="false" autocapitalize="characters">
               </div>
               <div>
                 <label for="mode">Mode</label>
@@ -91,44 +117,80 @@
               {% endfor %}
             </fieldset>
             {% endif %}
-            <label for="question">{{ 'Follow-up' if entry.turns else 'What should the formula calculate?' }}</label>
-            <textarea name="question" id="question" rows="3" maxlength="2000" required placeholder="{{ 'Ask for a change to the latest result' if entry.turns else 'For example, sum the quantity for every matching order.' }}">{{ entry.details.question }}</textarea>
+            <label for="question">{{ 'What should change or be clarified?' if entry.turns else 'What should the formula calculate?' }}</label>
+            <textarea name="question" id="question" rows="3" maxlength="2000" required placeholder="{{ 'Add context or request a follow-up repair.' if entry.turns else 'Example: total the salaries for employee 101.' }}">{{ entry.details.question }}</textarea>
             <div class="form-actions">
-              <button class="primary" type="submit">Run SheetMedic</button>
-              <span class="hint">The agent uses the selected worksheets and the latest workbook.</span>
+              <button class="primary run-button" type="submit">Run SheetMedic <span aria-hidden="true">→</span></button>
+              <p id="run-status" class="run-status" role="status" hidden>SheetMedic is checking the workbook. Keep this tab open.</p>
             </div>
           </form>
-          {% else %}
-          <p class="empty">Load an .xlsx workbook or try a sample. Repairs and follow-ups stay together in this session.</p>
-          {% endif %}
         </section>
+        {% else %}
+        {% set sample = demos['salary'] %}
+        <section class="panel example" aria-labelledby="example-heading">
+          <h2 id="example-heading">A payroll formula with a broken reference</h2>
+          <p>The total for employee 101 refers to a range named <code>Salary</code>. Load the sample to see how SheetMedic finds and checks the repair.</p>
+
+          <div class="sheet-caption"><strong>Payroll</strong><span>Sample worksheet</span></div>
+          <div class="formula-bar">
+            <span class="cell-address">E2</span>
+            <span class="formula-mark" aria-hidden="true">ƒx</span>
+            <code>{{ sample.rows[1][4] }}</code>
+          </div>
+          <div class="sheet-scroll" tabindex="0" aria-label="Payroll sample spreadsheet">
+            <table class="sheet-grid" aria-label="Payroll sample cells">
+              <thead><tr><th scope="col"><span class="sr-only">Row</span></th>{% for column in ['A', 'B', 'C', 'D', 'E'] %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+              <tbody>
+                {% for row in sample.rows %}
+                {% set row_number = loop.index %}
+                <tr><th scope="row">{{ row_number }}</th>
+                  {% for i in range(5) %}
+                  {% if row_number == 2 and i == 4 %}
+                  <td class="selected formula-error">#NAME?</td>
+                  {% else %}
+                  <td>{{ row[i] if i < row|length and row[i] is not none else '' }}</td>
+                  {% endif %}
+                  {% endfor %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        {% endif %}
+
         {% if entry and entry.turns %}
-        <section aria-label="Repair results" class="results">
-          <h2>Results</h2>
+        <section id="results" class="results" aria-labelledby="results-heading">
+          <h2 id="results-heading">Results</h2>
           {% for turn in entry.turns|reverse %}
           <article class="panel result">
             <div class="result-top">
-              <code>{{ turn.sheet }}!{{ turn.cell }}</code>
-              <span class="status {{ 'checked' if turn.verified else '' }}">
+              <code class="target-label">{{ turn.sheet }}!{{ turn.cell }}</code>
+              <span class="status {{ 'checked' if turn.verified else 'pending' if turn.status == 'needs_info' else '' }}">
                 {% if turn.verified %}Recalculated{% elif turn.status == 'needs_info' %}Needs information{% else %}No edit{% endif %}
               </span>
             </div>
             <h3>{{ turn.question }}</h3>
             <p>{{ turn.reason }}</p>
-            {% if turn.original_formula %}
-            <dl class="calculation original">
-              <div><dt>Original formula</dt><dd><code>{{ turn.original_formula }}</code></dd></div>
-              <div><dt>Original value</dt><dd>{{ '(blank)' if turn.original_value is none or turn.original_value == '' else turn.original_value }}</dd></div>
-            </dl>
-            {% endif %}
-            {% if turn.verified %}
-            <dl class="calculation">
-              <div><dt>Repaired formula</dt><dd><code>{{ turn.formula }}</code></dd></div>
-              <div><dt>Recalculated value</dt><dd>{{ '(blank)' if turn.value is none or turn.value == '' else turn.value }}</dd></div>
-            </dl>
+            {% if turn.original_formula or turn.verified %}
+            <div class="comparison">
+              {% if turn.original_formula %}
+              <dl class="calculation original">
+                <div><dt>Original formula</dt><dd><code>{{ turn.original_formula }}</code></dd></div>
+                <div class="calculation-value"><dt>Original value</dt><dd class="value">{{ '(blank)' if turn.original_value is none or turn.original_value == '' else turn.original_value }}</dd></div>
+              </dl>
+              {% endif %}
+              {% if turn.verified %}
+              <dl class="calculation repaired">
+                <div><dt>Repaired formula</dt><dd><code>{{ turn.formula }}</code></dd></div>
+                <div class="calculation-value"><dt>Recalculated value</dt><dd class="value">{{ '(blank)' if turn.value is none or turn.value == '' else turn.value }}</dd></div>
+              </dl>
+              {% endif %}
+            </div>
             {% endif %}
             {% if turn.steps %}
-            <details><summary>Tool activity · {{ turn.steps|length }} {{ 'step' if turn.steps|length == 1 else 'steps' }}</summary>
+            <details class="tool-activity">
+              <summary>Tool activity · {{ turn.steps|length }} {{ 'step' if turn.steps|length == 1 else 'steps' }}</summary>
               <ol>
                 {% for step in turn.steps %}
                 <li><strong>{{ step.name|replace('_', ' ')|capitalize }}</strong>
