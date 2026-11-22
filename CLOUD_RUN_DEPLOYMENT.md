@@ -34,40 +34,48 @@ Cloud Build 从部署包里的 Dockerfile 构建镜像，镜像由 Artifact Regi
 以下命令在首次部署时执行一次。输入提示出现后，从现有 txt 文件复制项目专用 API key 并粘贴到 Cloud Shell。输入不会回显，绑定的运行身份只可读取这两个 Secret。
 
 ```bash
-gcloud iam service-accounts create sheetmedic-runtime \
-  --display-name="SheetMedic Cloud Run"
 RUNTIME_SA="sheetmedic-runtime@${PROJECT_ID}.iam.gserviceaccount.com"
 
-read -r -s -p "SheetMedic API key: " SHEETMEDIC_KEY
-printf '\n'
-printf '%s' "$SHEETMEDIC_KEY" | gcloud secrets create sheetmedic-openai-key \
-  --replication-policy=automatic --data-file=-
-unset SHEETMEDIC_KEY
+gcloud iam service-accounts create sheetmedic-runtime \
+  --project="$PROJECT_ID" --display-name="SheetMedic Cloud Run" &&
+(
+  read -r -s -p "SheetMedic API key: " SHEETMEDIC_KEY </dev/tty || exit 1
+  printf '\n'
+  if [[ -z "${SHEETMEDIC_KEY//[[:space:]]/}" ]]; then
+    printf 'API key 为空。\n' >&2
+    exit 1
+  fi
+  printf '%s' "$SHEETMEDIC_KEY" | gcloud secrets create sheetmedic-openai-key \
+    --project="$PROJECT_ID" --replication-policy=automatic --data-file=-
+) &&
 
 openssl rand -hex 32 | gcloud secrets create sheetmedic-session-signing \
-  --replication-policy=automatic --data-file=-
+  --project="$PROJECT_ID" --replication-policy=automatic --data-file=- &&
 
 for secret in sheetmedic-openai-key sheetmedic-session-signing; do
   gcloud secrets add-iam-policy-binding "$secret" \
     --member="serviceAccount:$RUNTIME_SA" \
-    --role=roles/secretmanager.secretAccessor
+    --project="$PROJECT_ID" --role=roles/secretmanager.secretAccessor || break
 done
 ```
 
-API key 和 Cookie 签名密钥在服务启动时由 Secret Manager 提供。 [Cloud Run 密钥](https://docs.cloud.google.com/run/docs/configuring/services/secrets)
+部署前可运行 `gcloud secrets versions list sheetmedic-openai-key --project="$PROJECT_ID"` 确认存在状态为 `ENABLED` 的版本。API key 和 Cookie 签名密钥在服务启动时由 Secret Manager 提供。 [Cloud Run 密钥](https://docs.cloud.google.com/run/docs/configuring/services/secrets)
 
 ## 4. 发布并验证
 
 ```bash
-gcloud run deploy sheetmedic --source=. --region="$REGION" \
+KEY_RESOURCE="$(gcloud secrets versions list sheetmedic-openai-key --project="$PROJECT_ID" \
+  --filter='state=ENABLED' --sort-by='~createTime' --limit=1 --format='value(name)')" &&
+[[ -n "$KEY_RESOURCE" ]] &&
+gcloud run deploy sheetmedic --project="$PROJECT_ID" --source=. --region="$REGION" \
   --service-account="$RUNTIME_SA" --no-invoker-iam-check \
   --min=0 --max=1 --cpu=1 --memory=1Gi --concurrency=2 --timeout=180 \
   --set-env-vars=SHEETMEDIC_MODEL=gpt-6.1-sol \
-  --set-secrets=SHEETMEDIC_API_KEY=sheetmedic-openai-key:1,SHEETMEDIC_SESSION_SECRET=sheetmedic-session-signing:1
+  --set-secrets="SHEETMEDIC_API_KEY=sheetmedic-openai-key:${KEY_RESOURCE##*/},SHEETMEDIC_SESSION_SECRET=sheetmedic-session-signing:1" &&
 
 SERVICE_URL="$(gcloud run services describe sheetmedic --region="$REGION" \
-  --format='value(status.url)')"
-curl --fail --silent "$SERVICE_URL/health"
+  --project="$PROJECT_ID" --format='value(status.url)')" &&
+curl --fail --silent --show-error "$SERVICE_URL/health" &&
 printf '\n%s\n' "$SERVICE_URL"
 ```
 
