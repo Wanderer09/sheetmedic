@@ -10,19 +10,18 @@ Cloud Run 用一个 HTTPS 地址提供 Flask 页面和实时修复。观众打�
 
 ## 2. 上传部署包并启用服务
 
-在 Cloud Shell 的菜单中选择 **Upload**，上传交付的 `sheetmedic-cloud-run.zip` 到默认目录。将下方 `YOUR_PROJECT_ID` 换成真实的 Project ID。示例区域 `us-west1` 在俄勒冈州。 [上传文件](https://docs.cloud.google.com/shell/docs/uploading-and-downloading-files) · [Cloud Run 区域](https://docs.cloud.google.com/run/docs/locations)
+在 Cloud Shell 的菜单中选择 **Upload**，上传交付的 `sheetmedic-cloud-run.zip` 到默认目录。下面使用当前项目 ID `sheetmedic`，区域为俄勒冈州的 `us-west1`。使用其他项目时，请改第一行的 Project ID。 [上传文件](https://docs.cloud.google.com/shell/docs/uploading-and-downloading-files) · [Cloud Run 区域](https://docs.cloud.google.com/run/docs/locations)
 
 ```bash
-PROJECT_ID='YOUR_PROJECT_ID'
+PROJECT_ID='sheetmedic'
 REGION='us-west1'
-gcloud config set project "$PROJECT_ID"
-unzip -o "$HOME/sheetmedic-cloud-run.zip" -d "$HOME/sheetmedic-cloud-run"
-cd "$HOME/sheetmedic-cloud-run"
-
+PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')" &&
+gcloud config set project "$PROJECT_ID" &&
+unzip -o "$HOME/sheetmedic-cloud-run.zip" -d "$HOME/sheetmedic-cloud-run" &&
+cd "$HOME/sheetmedic-cloud-run" &&
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
-  artifactregistry.googleapis.com secretmanager.googleapis.com compute.googleapis.com
-
-PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
+  artifactregistry.googleapis.com secretmanager.googleapis.com compute.googleapis.com \
+  --project="$PROJECT_ID" &&
 gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
   --role=roles/run.builder
