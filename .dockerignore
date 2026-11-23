@@ -4,6 +4,7 @@
 !requirements-web.txt
 !app.py
 !application_repair.py
+!chain_repair.py
 !repair.py
 !repair_first.py
 !scoped_repair.py

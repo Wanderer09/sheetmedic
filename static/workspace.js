@@ -3,8 +3,15 @@
 const preview = document.getElementById("sheet-preview");
 const sheetInput = document.getElementById("sheet");
 const cellInput = document.getElementById("cell");
+const modeInput = document.getElementById("mode");
 const previewStatus = document.getElementById("preview-status");
 let previewRequest;
+
+function previewHint() {
+  return modeInput.value === "chain"
+    ? "SheetMedic will locate the result from your request."
+    : "Click a formula cell to select it for repair.";
+}
 
 async function refreshPreview() {
   previewRequest?.abort();
@@ -17,9 +24,9 @@ async function refreshPreview() {
     const fragment = await response.text();
     if (request.signal.aborted) return;
     preview.innerHTML = fragment;
-    previewStatus.textContent = "Click a formula cell to select it for repair.";
+    previewStatus.textContent = previewHint();
   } catch (error) {
-    if (error.name !== "AbortError") previewStatus.textContent = "Preview unavailable. You can still enter the cell address.";
+    if (error.name !== "AbortError") previewStatus.textContent = "Worksheet preview unavailable.";
   }
 }
 
@@ -30,7 +37,7 @@ if (preview) {
     const cell = event.target.closest("[data-cell]");
     if (!cell) return;
     cellInput.value = cell.dataset.cell;
-    cellInput.focus({ preventScroll: true });
+    if (modeInput.value !== "chain") cellInput.focus({ preventScroll: true });
     refreshPreview();
   });
 }
@@ -39,6 +46,17 @@ const repairForm = document.getElementById("repair-form");
 if (repairForm) {
   const runButton = repairForm.querySelector(".run-button");
   const runStatus = document.getElementById("run-status");
+  function updateMode() {
+    const chain = modeInput.value === "chain";
+    cellInput.required = !chain;
+    repairForm.querySelectorAll("[data-single-cell]").forEach((field) => {
+      field.hidden = chain;
+      if (field instanceof HTMLFieldSetElement) field.disabled = chain;
+    });
+    previewStatus.textContent = previewHint();
+  }
+  modeInput.addEventListener("change", updateMode);
+  updateMode();
   repairForm.addEventListener("submit", () => {
     runButton.disabled = true;
     runStatus.hidden = false;

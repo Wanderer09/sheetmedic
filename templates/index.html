@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Repair spreadsheet formulas and check the recalculated result in the SheetMedic live demo.">
   <title>SheetMedic · Formula repair</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='sheetmedic.css', v=2) }}">
-  <script defer src="{{ url_for('static', filename='workspace.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='sheetmedic.css', v=3) }}">
+  <script defer src="{{ url_for('static', filename='workspace.js', v=2) }}"></script>
 </head>
 <body>
   <header class="masthead">
@@ -30,7 +30,7 @@
     <header class="page-heading">
       <div>
         <h1>Spreadsheet formula repair</h1>
-        <p>Choose a formula cell, describe what it should calculate, and check the result.</p>
+        <p>Describe the result that looks wrong. SheetMedic can trace the formulas behind it, repair the calculation, and check the new result.</p>
       </div>
       <span class="live-label"><span aria-hidden="true"></span>Live demo</span>
     </header>
@@ -89,6 +89,7 @@
 
         <section class="panel repair-panel" aria-labelledby="repair-heading">
           <h2 id="repair-heading">{{ 'Follow-up request' if entry.turns else 'Repair request' }}</h2>
+          {% set mode = entry.details.get('mode', 'repair') %}
           <form id="repair-form" method="post" action="{{ url_for('ask') }}">
             <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
             <div class="repair-fields">
@@ -100,25 +101,29 @@
                   {% endfor %}
                 </select>
               </div>
-              <div>
+              <div data-single-cell {% if mode == 'chain' %}hidden{% endif %}>
                 <label for="cell">Formula cell</label>
-                <input type="text" name="cell" id="cell" placeholder="E2" value="{{ entry.details.cell }}" required maxlength="8" spellcheck="false" autocapitalize="characters">
+                <input type="text" name="cell" id="cell" placeholder="E2" value="{{ entry.details.cell }}" {% if mode != 'chain' %}required{% endif %} maxlength="8" spellcheck="false" autocapitalize="characters">
               </div>
               <div>
                 <label for="mode">Mode</label>
-                <select name="mode" id="mode"><option value="repair">Repair</option><option value="diagnose">Diagnose only</option></select>
+                <select name="mode" id="mode">
+                  <option value="chain" {% if mode == 'chain' %}selected{% endif %}>Trace and repair</option>
+                  <option value="repair" {% if mode == 'repair' %}selected{% endif %}>Repair one cell</option>
+                  <option value="diagnose" {% if mode == 'diagnose' %}selected{% endif %}>Diagnose one cell</option>
+                </select>
               </div>
             </div>
             {% if entry.details.sheets|length > 1 %}
-            <fieldset>
+            <fieldset data-single-cell {% if mode == 'chain' %}hidden disabled{% endif %}>
               <legend>Related worksheets the agent may read</legend>
               {% for sheet in entry.details.sheets %}
               <label class="checkbox"><input type="checkbox" name="related" value="{{ sheet.name }}" {% if sheet.name in entry.details.related %}checked{% endif %}>{{ sheet.name }}</label>
               {% endfor %}
             </fieldset>
             {% endif %}
-            <label for="question">{{ 'What should change or be clarified?' if entry.turns else 'What should the formula calculate?' }}</label>
-            <textarea name="question" id="question" rows="3" maxlength="2000" required placeholder="{{ 'Add context or request a follow-up repair.' if entry.turns else 'Example: total the salaries for employee 101.' }}">{{ entry.details.question }}</textarea>
+            <label for="question">{{ 'What should change or be clarified?' if entry.turns else 'What looks wrong?' }}</label>
+            <textarea name="question" id="question" rows="3" maxlength="2000" required placeholder="{{ 'Add context or request a follow-up repair.' if entry.turns else 'The freight charge on the dashboard looks too low. Can you check it?' }}">{{ entry.details.question }}</textarea>
             <div class="form-actions">
               <button class="primary run-button" type="submit">Run SheetMedic <span aria-hidden="true">→</span></button>
               <p id="run-status" class="run-status" role="status" hidden>SheetMedic is checking the workbook. Keep this tab open.</p>
@@ -165,14 +170,34 @@
           {% for turn in entry.turns|reverse %}
           <article class="panel result">
             <div class="result-top">
-              <code class="target-label">{{ turn.sheet }}!{{ turn.cell }}</code>
+              {% if turn.cell %}<code class="target-label">{{ turn.sheet }}!{{ turn.cell }}</code>{% endif %}
               <span class="status {{ 'checked' if turn.verified else 'pending' if turn.status == 'needs_info' else '' }}">
                 {% if turn.verified %}Recalculated{% elif turn.status == 'needs_info' %}Needs information{% else %}No edit{% endif %}
               </span>
             </div>
             <h3>{{ turn.question }}</h3>
             <p>{{ turn.reason }}</p>
-            {% if turn.original_formula or turn.verified %}
+            {% if turn.mode == 'chain' and turn.verified %}
+            <div class="comparison">
+              <dl class="calculation original">
+                <div class="calculation-value"><dt>Original result</dt><dd class="value">{{ '(blank)' if turn.original_value is none or turn.original_value == '' else turn.original_value }}</dd></div>
+              </dl>
+              <dl class="calculation repaired">
+                <div class="calculation-value"><dt>Recalculated result</dt><dd class="value">{{ '(blank)' if turn.value is none or turn.value == '' else turn.value }}</dd></div>
+              </dl>
+            </div>
+            <div class="chain-edits">
+              {% for edit in turn.edits %}
+              <details class="tool-activity">
+                <summary><code>{{ edit.cell }}</code> · {{ '(blank)' if edit.original_value is none or edit.original_value == '' else edit.original_value }} → {{ '(blank)' if edit.value is none or edit.value == '' else edit.value }}</summary>
+                <div class="comparison">
+                  <dl class="calculation original"><div><dt>Original formula</dt><dd><code>{{ edit.original_formula }}</code></dd></div></dl>
+                  <dl class="calculation repaired"><div><dt>Repaired formula</dt><dd><code>{{ edit.formula }}</code></dd></div></dl>
+                </div>
+              </details>
+              {% endfor %}
+            </div>
+            {% elif turn.original_formula or turn.verified %}
             <div class="comparison">
               {% if turn.original_formula %}
               <dl class="calculation original">
@@ -198,6 +223,10 @@
                   <span>{{ step.result.error }}</span>
                   {% elif step.name == 'read_range' and step.result %}
                   <span>{{ step.result.sheet }}!{{ step.result.range }}</span>
+                  {% elif step.name == 'inspect_chain' and step.result %}
+                  <span>{{ step.result.output }} · {{ step.result.formulas|length }} formulas traced</span>
+                  {% elif step.name == 'test_repairs' and step.result %}
+                  <span>{{ 'Values matched' if step.result.passed else 'Needs revision' }} · {{ step.result.results|length }} cells checked</span>
                   {% elif step.name in ['try_formula', 'test_formula', 'probe_formula', 'inspect_calculation'] and step.result %}
                   <span>{{ '(blank)' if step.result.value is none or step.result.value == '' else step.result.value }}</span>
                   {% endif %}

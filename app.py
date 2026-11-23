@@ -19,6 +19,7 @@ from werkzeug.utils import secure_filename
 
 from repair import DEFAULT_MODEL, ChatAPI, ModelError, Request, project_key
 from application_repair import ApplicationRepairSession
+from chain_repair import ChainRepairSession
 from uploads import MAX_COLUMNS, MAX_ROWS, MAX_UPLOAD, UploadError, validate_workbook
 from workbooks import PROJECT_ROOT, calculation_engine, temporary_workdir
 
@@ -154,6 +155,35 @@ def safe_error(error):
     return "This workbook could not be recalculated. Check that the formula engine is available."
 
 
+def repair_chain(data, question, history, *, engine_name, soffice, make_api):
+    validate_workbook(data)
+    with temporary_workdir("calculation") as folder:
+        scratch = Path(folder)
+        source, result_file = scratch / "input.xlsx", scratch / "output.xlsx"
+        source.write_bytes(data)
+        with calculation_engine(engine_name, soffice) as engine, make_api() as api:
+            repair = ChainRepairSession(source, engine, scratch, question, history)
+            try:
+                decision, trial, edits, trace = repair.resolve(api, result_file)
+            finally:
+                repair.book.close()
+        if decision.status == "error":
+            raise ModelError(decision.reason)
+        if decision.status == "invalid":
+            raise UploadError("SheetMedic could not verify a complete repair. Add context and try again.")
+        target_sheet, target_cell = repair.target or ("", "")
+        before = repair.original_chain.get(repair.target, {})
+        return result_file.read_bytes(), {
+            "question": question, "mode": "chain", "sheet": target_sheet, "cell": target_cell,
+            "status": decision.status, "formula": trial.formulas.get(repair.target) if trial else None,
+            "reason": decision.reason, "original_value": before.get("error") or before.get("value"),
+            "value": trial.results[repair.target].value if trial else None,
+            "verified": trial is not None, "edits": edits,
+            "steps": [{"name": event["name"], "result": event.get("result")}
+                      for event in trace if event["kind"] == "tool"],
+        }
+
+
 def repair_workbook(data, sheet, cell, question, related, history, allow_write, *, engine_name, soffice, make_api):
     validate_workbook(data, read_sheets=[sheet, *related])
     col, row = coordinate_from_string(cell)
@@ -269,7 +299,7 @@ def create_app(settings=None):
         state()
         data = demo_bytes(spec)
         details = {"sheets": validate_workbook(data), "sheet": spec["sheet"],
-                   "cell": spec["cell"], "question": spec["question"], "related": []}
+                   "cell": spec["cell"], "question": spec["question"], "related": [], "mode": "repair"}
         store.replace(session["sid"], f"{spec['label']}.xlsx", data, details)
         return redirect(url_for("index"))
 
@@ -287,7 +317,7 @@ def create_app(settings=None):
             flash(str(exc))
         else:
             details = {"sheets": sheets, "sheet": sheets[0]["name"], "cell": "",
-                       "question": "", "related": []}
+                       "question": "", "related": [], "mode": "chain"}
             store.replace(session["sid"], secure_filename(item.filename) or "workbook.xlsx", data, details)
         return redirect(url_for("index"))
 
@@ -301,33 +331,42 @@ def create_app(settings=None):
         cell = request.form.get("cell", "").strip().upper()
         question = request.form.get("question", "").strip()
         related = sorted(set(request.form.getlist("related")) - {sheet})
-        allow_write = request.form.get("mode") != "diagnose"
-        if not CELL_ADDRESS.fullmatch(cell) or not 1 <= len(question) <= 2000:
-            flash("Enter the formula cell and a request under 2,000 characters.")
+        mode = request.form.get("mode", "repair")
+        chain = mode == "chain"
+        if not 1 <= len(question) <= 2000 or (not chain and not CELL_ADDRESS.fullmatch(cell)):
+            flash("Enter a request under 2,000 characters." if chain
+                  else "Enter the formula cell and a request under 2,000 characters.")
             return redirect(url_for("index"))
         previous = [
             {key: turn[key] for key in ("question", "formula", "reason", "value", "status")}
-            for turn in entry["turns"] if turn["sheet"] == sheet and turn["cell"] == cell
-            and set(turn["related"]) <= set(related)
+            for turn in entry["turns"] if (turn.get("mode") == "chain" if chain else
+                turn.get("mode") != "chain" and turn["sheet"] == sheet and turn["cell"] == cell
+                and set(turn["related"]) <= set(related))
         ][-4:]
 
         def make_api():
-            return ChatAPI(app.config["MODEL_BASE"], app.config["MODEL"], project_key(), 0.2, 1400)
+            return ChatAPI(app.config["MODEL_BASE"], app.config["MODEL"], project_key(), 0.2,
+                           4200 if chain else 1400)
 
         try:
             limit = app.config["RUNS_PER_HOUR"]
             if limit > 0 and not store.claim_run(limit):
                 flash("The live demo has reached this hour's limit. Try again next hour.")
                 return redirect(url_for("index"))
-            data, turn = repair_workbook(
-                entry["workbook"], sheet, cell, question, related, previous, allow_write,
-                engine_name=app.config["ENGINE"], soffice=app.config["SOFFICE"], make_api=make_api,
-            )
+            options = {"engine_name": app.config["ENGINE"], "soffice": app.config["SOFFICE"], "make_api": make_api}
+            if chain:
+                data, turn = repair_chain(entry["workbook"], question, previous, **options)
+                sheet, cell = turn["sheet"] or entry["details"]["sheet"], turn["cell"]
+            else:
+                data, turn = repair_workbook(entry["workbook"], sheet, cell, question, related,
+                                             previous, mode != "diagnose", **options)
         except Exception as exc:
             app.logger.warning("Repair request stopped: %s", type(exc).__name__)
             flash(safe_error(exc))
         else:
-            details = entry["details"] | {"sheet": sheet, "cell": cell, "question": "", "related": related}
+            details = entry["details"] | {
+                "sheet": sheet, "cell": cell, "question": "", "related": related, "mode": mode,
+            }
             if not store.advance(entry, data, details, (entry["turns"] + [turn])[-12:]):
                 flash("The workbook changed in another request. Review the current session before retrying.")
             else:

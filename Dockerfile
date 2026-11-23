@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install --no-install-recommends -y libreoffice-cal
     && install -d -o sheetmedic -g sheetmedic /data
 COPY requirements.txt requirements-web.txt ./
 RUN pip install --no-cache-dir -r requirements-web.txt
-COPY app.py application_repair.py repair.py repair_first.py scoped_repair.py uploads.py workbooks.py \
+COPY app.py application_repair.py chain_repair.py repair.py repair_first.py scoped_repair.py uploads.py workbooks.py \
     libreoffice_bridge.py plan_repair.py verified_repair.py official_eval.py official_data.py \
     official_engine.py eval.py report.py prepare_tasks.py sheetagent_adapter.py ./
 COPY templates/ templates/
@@ -21,4 +21,4 @@ ENV SHEETMEDIC_ENGINE=libreoffice \
     PYTHONDONTWRITEBYTECODE=1 \
     PORT=8080
 EXPOSE 8080
-CMD ["sh", "-ec", ": \"${SHEETMEDIC_SESSION_SECRET:?Set the session secret}\"; exec gunicorn --bind \"0.0.0.0:$PORT\" --workers 1 --threads 2 --timeout 150 'app:create_app()'"]
+CMD ["sh", "-ec", ": \"${SHEETMEDIC_SESSION_SECRET:?Set the session secret}\"; exec gunicorn --bind \"0.0.0.0:$PORT\" --workers 1 --threads 2 --timeout 170 'app:create_app()'"]

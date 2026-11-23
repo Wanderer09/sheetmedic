@@ -272,7 +272,8 @@ class RepairSession:
         return None
 
 
-def run_repair(session, method, api, max_turns, max_seconds, trace, *, system_prompt=None, tools=TOOLS):
+def run_repair(session, method, api, max_turns, max_seconds, trace, *, system_prompt=None,
+               tools=TOOLS, parse=parse_decision):
     baseline = method == "baseline"
     limit = 1 if baseline else max_turns
     default_prompt = BASELINE_PROMPT if baseline else AGENT_PROMPT
@@ -297,7 +298,7 @@ def run_repair(session, method, api, max_turns, max_seconds, trace, *, system_pr
         event.update(usage=usage, content=content, tool_calls=calls, api=message.get("_api_metadata"))
         if not calls:
             try:
-                decision = parse_decision(content)
+                decision = parse(content)
                 if not baseline and hasattr(session, "validate_decision"):
                     session.validate_decision(decision)
                 return decision

@@ -99,6 +99,7 @@ select, input[type="text"], textarea { width: 100%; min-width: 0; color: var(--i
 textarea { display: block; resize: vertical; min-height: 5.25rem; line-height: 1.5; }
 input[name="cell"] { font-family: Consolas, monospace; }
 .repair-fields { display: grid; grid-template-columns: 1.4fr .7fr 1fr; gap: .68rem; margin-bottom: .96rem; }
+.repair-fields:has([data-single-cell][hidden]) { grid-template-columns: 1.4fr 1fr; }
 fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 8px; margin: 0 0 .88rem; }
 .checkbox { display: inline-flex; align-items: center; gap: .35rem; margin: .2rem .5rem .2rem 0; font-weight: 500; overflow-wrap: anywhere; }
 .form-actions { flex-wrap: wrap; gap: .65rem; margin-top: .78rem; }
