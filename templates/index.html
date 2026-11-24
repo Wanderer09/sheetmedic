@@ -68,7 +68,7 @@
             <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
             <button class="sample" type="submit">
               <span><strong>{{ sample.label }}</strong>
-                <span class="hint">{{ 'Fix a broken salary reference' if key == 'salary' else 'Handle zero shipments' }}</span>
+                <span class="hint">{{ sample.hint }}</span>
               </span>
               <span class="sample-arrow" aria-hidden="true">↗</span>
             </button>

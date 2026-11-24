@@ -12,6 +12,7 @@ COPY app.py application_repair.py chain_repair.py repair.py repair_first.py scop
     official_engine.py eval.py report.py prepare_tasks.py sheetagent_adapter.py ./
 COPY templates/ templates/
 COPY static/ static/
+COPY samples/freight-quote.xlsx samples/
 USER sheetmedic
 ENV SHEETMEDIC_ENGINE=libreoffice \
     SHEETMEDIC_STATE_PATH=/data/state.sqlite3 \

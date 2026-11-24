@@ -25,8 +25,15 @@ from workbooks import PROJECT_ROOT, calculation_engine, temporary_workdir
 
 
 DEMOS = {
+    "freight": {
+        "label": "Freight quote", "hint": "Trace a freight charge that looks too low",
+        "sheet": "Dashboard", "cell": "", "mode": "chain", "file": "freight-quote.xlsx",
+        "question": ("The dashboard says this shipment costs $15, which seems low. "
+                     "Can you check it against our pricing notes and fix whatever is making the total wrong?"),
+    },
     "salary": {
         "label": "Payroll summary", "sheet": "Payroll", "cell": "E2",
+        "hint": "Fix a broken salary reference",
         "rows": [
             ["Employee ID", "Name", "Salary", None, "Employee 101 total"],
             [101, "John", 50000, None, "=SUMIF(A2:A3,101,Salary)"],
@@ -36,6 +43,7 @@ DEMOS = {
     },
     "returns": {
         "label": "Return rate", "sheet": "Operations", "cell": "D2",
+        "hint": "Handle zero shipments",
         "rows": [["Project", "Returns", "Units shipped", "Return rate"], ["North", 3, 0, "=B2/C2"]],
         "question": "Fix the return rate. Divide returns by units shipped and show 'No units' when the divisor is zero.",
     },
@@ -79,6 +87,8 @@ def sheet_preview(entry, sheet, address):
 
 
 def demo_bytes(spec):
+    if "file" in spec:
+        return (PROJECT_ROOT / "samples" / spec["file"]).read_bytes()
     book = Workbook()
     sheet = book.active
     sheet.title = spec["sheet"]
@@ -299,7 +309,8 @@ def create_app(settings=None):
         state()
         data = demo_bytes(spec)
         details = {"sheets": validate_workbook(data), "sheet": spec["sheet"],
-                   "cell": spec["cell"], "question": spec["question"], "related": [], "mode": "repair"}
+                   "cell": spec["cell"], "question": spec["question"], "related": [],
+                   "mode": spec.get("mode", "repair")}
         store.replace(session["sid"], f"{spec['label']}.xlsx", data, details)
         return redirect(url_for("index"))
 

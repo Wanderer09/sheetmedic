@@ -26,3 +26,5 @@
 !static/
 !static/sheetmedic.css
 !static/workspace.js
+!samples/
+!samples/freight-quote.xlsx
