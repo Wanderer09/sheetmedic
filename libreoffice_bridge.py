@@ -55,11 +55,12 @@ class LibreOfficeBridge:
         return self
 
     def read_responses(self):
-        for line in self.worker.stdout:
-            try:
-                self.responses.put(json.loads(line))
-            except ValueError:
-                self.responses.put({"error": "Invalid output from LibreOffice worker."})
+        with self.worker.stdout as stream:
+            for line in stream:
+                try:
+                    self.responses.put(json.loads(line))
+                except ValueError:
+                    self.responses.put({"error": "Invalid output from LibreOffice worker."})
         self.responses.put({"error": "The LibreOffice worker disconnected."})
 
     def receive(self, seconds):

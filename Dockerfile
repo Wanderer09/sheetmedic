@@ -5,11 +5,10 @@ RUN apt-get update && apt-get install --no-install-recommends -y libreoffice-cal
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --create-home --uid 10001 sheetmedic \
     && install -d -o sheetmedic -g sheetmedic /data
-COPY requirements.txt requirements-web.txt ./
-RUN pip install --no-cache-dir -r requirements-web.txt
-COPY app.py application_repair.py chain_repair.py repair.py repair_first.py scoped_repair.py uploads.py workbooks.py \
-    libreoffice_bridge.py plan_repair.py verified_repair.py official_eval.py official_data.py \
-    official_engine.py eval.py report.py prepare_tasks.py sheetagent_adapter.py ./
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py application_repair.py chain_repair.py libreoffice_bridge.py repair.py \
+    scoped_repair.py uploads.py verified_repair.py workbooks.py ./
 COPY templates/ templates/
 COPY static/ static/
 COPY samples/freight-quote.xlsx samples/

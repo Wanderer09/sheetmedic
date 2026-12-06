@@ -1,4 +1,3 @@
-import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -6,7 +5,7 @@ import unittest
 from openpyxl import Workbook, load_workbook
 
 from repair import Decision, Request, run_repair
-from verified_repair import VERIFIED_TOOLS, VerifiedPlannedSession, VerifiedRepairSession
+from verified_repair import VERIFIED_TOOLS, VerifiedRepairSession
 from workbooks import CellResult, temporary_workdir
 
 
@@ -35,7 +34,7 @@ class VerifiedTests(unittest.TestCase):
         self.addCleanup(self.session.book.close)
 
     def test_counterfactual_is_separate_and_final_candidate_must_pass_it(self):
-        before = hashlib.sha256(self.source.read_bytes()).digest()
+        before = self.source.read_bytes()
         decision = Decision("repair","=A1*2","Double A1")
         with self.assertRaisesRegex(ValueError,"try_formula"):
             self.session.validate_decision(decision)
@@ -48,7 +47,7 @@ class VerifiedTests(unittest.TestCase):
         args["expected"]=10
         self.assertTrue(self.session.tool("probe_formula",args)["matches_model_expectation"])
         self.session.validate_decision(decision)
-        self.assertEqual(hashlib.sha256(self.source.read_bytes()).digest(),before)
+        self.assertEqual(self.source.read_bytes(),before)
 
     def test_probe_rejects_out_of_scope_output_formula_and_no_change(self):
         for sheet,cell,value in [("Secret","A1",2),("Sheet1","B1",2),("Sheet1","A1","=2+3"),("Sheet1","A1",3)]:
@@ -80,9 +79,6 @@ class VerifiedTests(unittest.TestCase):
             self.assertEqual(prompt["calculation_engine"],"test-engine")
             self.assertIn("SUMPRODUCT",prompt["supported_functions"])
             self.assertFalse({"reference_formula","checks","expected"} & prompt.keys())
-        planned=VerifiedPlannedSession(self.session.request,Engine(),self.root)
-        self.addCleanup(planned.book.close)
-        self.assertEqual(planned.probes,{})
 
 
 if __name__ == "__main__": unittest.main()

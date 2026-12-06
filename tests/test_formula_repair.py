@@ -4,7 +4,7 @@ import unittest
 from openpyxl import Workbook, load_workbook
 
 from repair import Decision, Request
-from repair_first import RepairFirstPlannedSession, RepairFirstSession, formula_components, normalized
+from application_repair import ApplicationRepairSession, formula_components, normalized
 from workbooks import CellResult, temporary_workdir
 
 
@@ -18,7 +18,7 @@ class ArithmeticEngine:
         return [CellResult(a/b if b else "")]
 
 
-class RepairFirstTests(unittest.TestCase):
+class FormulaRepairTests(unittest.TestCase):
     def test_component_calculator_excludes_whole_formula_and_preserves_text(self):
         formula = '=SUM(A1:A4)/MAX(1,SUM(B1:B4))'
         components = formula_components(formula)
@@ -27,7 +27,7 @@ class RepairFirstTests(unittest.TestCase):
         self.assertNotIn(normalized(formula), components)
         self.assertNotEqual(normalized('EXACT(A1,"Name")'), normalized('EXACT(A1,"NAME")'))
 
-    def session(self, cls, root):
+    def session(self, root):
         path = root / "input.xlsx"
         book = Workbook()
         book.active.title = "Sheet1"
@@ -36,11 +36,11 @@ class RepairFirstTests(unittest.TestCase):
         book.active["D1"] = "=A1/B1"
         book.save(path)
         book.close()
-        return cls(Request("Avoid the division error", path, "Sheet1", "D1", "#DIV/0!"), ArithmeticEngine(), root)
+        return ApplicationRepairSession(Request("Avoid the division error", path, "Sheet1", "D1", "#DIV/0!"), ArithmeticEngine(), root)
 
     def test_blank_guard_requires_nonblank_branch_test(self):
         with temporary_workdir("repair-first-tests") as directory:
-            s = self.session(RepairFirstSession, Path(directory))
+            s = self.session(Path(directory))
             try:
                 formula = '=IFERROR(A1/B1,"")'
                 s.tool("test_formula", {"formula": formula, "expected": "", "explanation": "B1 is zero; show blank"})
@@ -54,13 +54,11 @@ class RepairFirstTests(unittest.TestCase):
 
     def test_wrong_prediction_rejected_even_if_formula_executes(self):
         with temporary_workdir("repair-first-tests") as directory:
-            s = self.session(RepairFirstPlannedSession, Path(directory))
+            s = self.session(Path(directory))
             try:
                 formula = '=IFERROR(A1/B1,"")'
                 observed = s.tool("test_formula", {"formula": formula, "expected": 10, "explanation": "An incorrect expectation"})
                 self.assertFalse(observed["matches_model_expectation"])
-                self.assertTrue(s.must_revise)
-                self.assertNotIn(formula, s.tested)
                 with self.assertRaises(ValueError):
                     s.validate_decision(Decision("repair", formula))
             finally:
@@ -68,7 +66,7 @@ class RepairFirstTests(unittest.TestCase):
 
     def test_final_formula_must_be_the_exact_tested_candidate(self):
         with temporary_workdir("repair-first-tests") as directory:
-            s = self.session(RepairFirstSession, Path(directory))
+            s = self.session(Path(directory))
             try:
                 s.tool("test_formula", {"formula": '=IFERROR(A1/B1,"")', "expected": "", "explanation": "Undefined quotient"})
                 with self.assertRaises(ValueError):

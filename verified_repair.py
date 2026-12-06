@@ -3,7 +3,6 @@
 from openpyxl import load_workbook
 from openpyxl.utils.cell import range_boundaries
 
-from plan_repair import PLAN_PROMPT, REVISE_PLAN, PlannedRepairSession
 from repair import TOOLS, function, run_repair
 from scoped_repair import SCOPE_PROMPT, ScopedRepairSession, ScopeError
 from workbooks import same_value, set_literal, xlsx_formula
@@ -114,12 +113,3 @@ class VerifiedRepairSession(ScopedRepairSession):
         decision = run_repair(self,"agent",api,max_turns,max_seconds,trace,
                               system_prompt=system_prompt,tools=VERIFIED_TOOLS)
         return self.finalize(decision,target_path,trace)
-
-
-class VerifiedPlannedSession(PlannedRepairSession, VerifiedRepairSession):
-    def resolve(self, api, target_path, *, max_turns=10, max_seconds=120, system_prompt=VERIFY_PROMPT):
-        return super().resolve(api,target_path,max_turns=max_turns,max_seconds=max_seconds,
-                               system_prompt=system_prompt + "\nFollow the initial plan; revise_plan after a failed trial.",
-                               tools=[*VERIFIED_TOOLS,REVISE_PLAN],
-                               plan_prompt=PLAN_PROMPT + "\nInclude a concrete boundary input and predicted result in test. "
-                               "Only use information in the visible workbook; private checks are unavailable.")
