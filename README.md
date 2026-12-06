@@ -2,6 +2,8 @@
 
 SheetMedic traces and repairs formulas in Excel workbooks. Upload an `.xlsx` or choose **Freight quote** to see the agent trace a result across sheets, test a repair in LibreOffice, and show the before-and-after formulas.
 
+[Open the online demo](https://sheetmedic-9581707839.us-west1.run.app/)
+
 ## Run locally
 
 Install Python 3.12 and either LibreOffice Calc or Excel on Windows. Set `SHEETMEDIC_API_KEY` or point `SHEETMEDIC_API_KEY_FILE` to a local key file. The default model is `gpt-6.1-sol`.
